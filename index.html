@@ -8,35 +8,17 @@
 <meta name="apple-mobile-web-app-title" content="Vokabeln"/>
 <title>Vokabeltrainer</title>
 <style>
-  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#9a9a9a;--line:#e6e6e2;--good:#2e7d32;--bad:#b23b3b;--accent:#0066cc;}
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#9a9a9a;--line:#e6e6e2;--good:#2e7d32;--bad:#b23b3b;}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;height:100%;overflow:hidden;}
   body{display:flex;flex-direction:column;align-items:center;}
-  
-  /* Header */
   header{width:100%;padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);}
   .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;}
   .toolbar{display:flex;gap:6px;}
   button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;}
   button:hover{background:#efefec;}
   button.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
-  button.accent{background:var(--accent);color:#fff;border-color:var(--accent);}
-  
-  /* Main Layout */
   main{width:100%;max-width:600px;padding:10px 16px 20px;flex:1;display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-  
-  /* Setup Screen (First Launch) */
-  #setupScreen{display:none;width:100%;text-align:center;padding:20px 0;}
-  #setupScreen h2{font-size:24px;margin:0 0 10px;}
-  #setupScreen p{color:var(--muted);font-size:14px;margin:0 0 20px;}
-  .setup-form{display:flex;flex-direction:column;gap:16px;max-width:300px;margin:0 auto;}
-  .setup-field{text-align:left;}
-  .setup-field label{display:block;font-size:13px;font-weight:600;color:#555;margin-bottom:4px;}
-  .setup-field input{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;font-family:inherit;}
-  .setup-actions{margin-top:20px;}
-  
-  /* Trainer UI */
-  #trainerUI{display:none;width:100%;}
   .planbar{width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin:4px 0 6px;}
   .planbar b{color:var(--ink);}
   .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);}
@@ -44,8 +26,6 @@
   .progress > i{display:block;height:100%;background:var(--ink);width:0%;transition:width .3s;}
   .stats{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:0 0 12px;flex-wrap:wrap;justify-content:center;}
   .stats b{color:var(--ink);}
-  
-  /* Card */
   .card-wrap{width:100%;perspective:1600px;flex-shrink:0;}
   .card{position:relative;width:100%;min-height:320px;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.4,.2,.2,1);}
   .card.flipped{transform:rotateY(180deg);}
@@ -60,15 +40,11 @@
   .translation{font-size:clamp(24px,7vw,44px);font-weight:800;line-height:1.1;}
   .definition{font-size:15px;color:#3a3a3a;margin-top:14px;max-width:500px;line-height:1.5;}
   .example{font-size:13px;color:var(--muted);margin-top:12px;font-style:italic;max-width:500px;line-height:1.5;}
-  
-  /* Ratings */
   .ratings{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;margin-top:16px;}
   .rate{padding:14px 6px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);}
   .rate small{display:block;font-weight:500;color:var(--muted);font-size:10px;margin-top:3px;}
   .rate.again:hover{border-color:var(--bad);color:var(--bad);}
   .rate.good:hover{border-color:var(--good);color:var(--good);}
-  
-  /* Empty / Done States */
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;width:100%;}
   .empty h2{font-size:22px;margin:0 0 8px;}
   .empty p{color:var(--muted);margin:0 0 16px;font-size:14px;}
@@ -76,8 +52,6 @@
   .done h2{font-size:26px;margin:0 0 6px;}
   .done p{color:var(--muted);margin:4px 0;font-size:14px;}
   .done .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
-  
-  /* Inputs & Details */
   input[type=file]{display:none;}
   .footer-note{color:var(--muted);font-size:11px;margin-top:16px;text-align:center;max-width:500px;line-height:1.5;}
   details{width:100%;margin-top:8px;color:var(--muted);font-size:12px;}
@@ -86,20 +60,33 @@
   .settings{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;}
   .settings label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#666;font-weight:600;}
   .settings input{width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;}
-  
-  /* Tag Filters with Indicators */
-  .filter-section{width:100%;margin-top:8px;}
-  .filter-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-  .filter-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;font-weight:600;background:var(--card);cursor:pointer;user-select:none;transition:all .2s;}
-  .filter-chip.active{background:var(--good);color:#fff;border-color:var(--good);}
-  .filter-chip.disabled{background:#f0f0f0;color:#999;border-color:#ddd;opacity:.7;}
-  .filter-chip input{display:none;}
-  .filter-icon{font-size:14px;line-height:1;}
-  .filter-count{font-size:10px;opacity:.8;}
-  
-  /* Toast */
   .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap;}
   .toast.show{opacity:1;}
+
+  /* Tag filter chips with clear enabled/disabled states */
+  .filter-section{width:100%;margin-top:8px;}
+  .filter-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .filter-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;font-weight:600;background:var(--card);cursor:pointer;user-select:none;transition:.15s;}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .filter-chip.disabled{background:#f0f0ee;color:#aaa;border-color:#eee;text-decoration:line-through;}
+  .filter-chip input{display:none;}
+  .filter-count{font-size:10px;opacity:.7;}
+  .filter-dot{width:8px;height:8px;border-radius:50%;background:#ccc;flex-shrink:0;}
+  .filter-chip.active .filter-dot{background:#6fdc6f;}
+  .filter-chip.disabled .filter-dot{background:#ddd;}
+
+  /* First-launch onboarding overlay */
+  .overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .overlay.hidden{display:none;}
+  .modal{background:var(--card);border-radius:18px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);}
+  .modal h2{margin:0 0 6px;font-size:22px;}
+  .modal p{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.5;}
+  .modal .field{margin-bottom:14px;}
+  .modal .field label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:4px;}
+  .modal .field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;}
+  .modal .field .sub{font-size:11px;color:var(--muted);margin-top:3px;}
+  .modal .actions{display:flex;gap:8px;margin-top:8px;}
+  .modal .actions button{flex:1;padding:12px;font-size:15px;}
 </style>
 </head>
 <body>
@@ -109,82 +96,82 @@
     <button id="importBtn" class="primary">Import</button>
     <button id="exportBtn">Sichern</button>
     <button id="loadBtn">Laden</button>
-    <button id="resetBtn">Reset</button>
+    <button id="resetBtn">Zur&uuml;ck</button>
   </div>
 </header>
 <main>
-  <!-- First Launch Setup Screen -->
-  <div id="setupScreen">
-    <h2>Willkommen! 👋</h2>
-    <p>Bevor es losgeht, stelle dein tägliches Lernziel ein.</p>
-    <div class="setup-form">
-      <div class="setup-field">
-        <label for="setupMinutes">Minuten pro Tag</label>
-        <input type="number" id="setupMinutes" min="1" max="120" value="15">
-      </div>
-      <div class="setup-field">
-        <label for="setupNew">Neue Wörter pro Tag</label>
-        <input type="number" id="setupNew" min="0" max="200" value="20">
-      </div>
-      <div class="setup-field">
-        <label for="setupRev">Wiederholungen pro Tag</label>
-        <input type="number" id="setupRev" min="0" max="500" value="100">
-      </div>
-      <div class="setup-actions">
-        <button class="accent" id="saveSetupBtn" style="width:100%;padding:12px;font-size:16px;">Einstellungen speichern & Starten</button>
-      </div>
+  <div class="planbar" id="planbar"></div>
+  <div class="progress"><i id="progFill"></i></div>
+  <div class="stats" id="stats"></div>
+  <div id="stage" style="width:100%;"></div>
+
+  <details class="filter-section">
+    <summary>&#127991;&#65039; Vokabel-Tags &amp; Filter</summary>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0;">Tippe auf einen Tag, um ihn zu aktivieren/deaktivieren. <span style="color:var(--good);">&#9679;</span> dunkel = aktiv &middot; durchgestrichen = deaktiviert.</p>
+    <div class="filter-list" id="filterList"></div>
+  </details>
+
+  <details>
+    <summary>&#9881;&#65039; T&auml;gliche Einstellungen</summary>
+    <div class="settings">
+      <label>Minuten<input type="number" id="setMinutes" min="1" max="120" value="15"></label>
+      <label>Neue W&ouml;rter<input type="number" id="setNew" min="0" max="200" value="20"></label>
+      <label>Wiederholungen<input type="number" id="setRev" min="0" max="500" value="100"></label>
     </div>
-  </div>
+  </details>
 
-  <!-- Main Trainer UI -->
-  <div id="trainerUI">
-    <div class="planbar" id="planbar"></div>
-    <div class="progress"><i id="progFill"></i></div>
-    <div class="stats" id="stats"></div>
-    <div id="stage" style="width:100%;"></div>
-    
-    <details class="filter-section">
-      <summary>🏷️ Vokabel-Tags & Filter</summary>
-      <p style="font-size:12px;color:var(--muted);margin:4px 0;">Tippe auf Tags, um sie für Sitzungen zu aktivieren/deaktivieren.</p>
-      <div class="filter-list" id="filterList"></div>
-    </details>
+  <details>
+    <summary>&#128203; JSON per Text einf&uuml;gen</summary>
+    <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
+    <button class="primary" id="pasteLoad" style="width:100%;">Aus Text laden</button>
+  </details>
 
-    <details>
-      <summary>⚙️ Tageseinstellungen ändern</summary>
-      <div class="settings">
-        <label>Minuten<input type="number" id="setMinutes" min="1" max="120" value="15"></label>
-        <label>Neue Wörter<input type="number" id="setNew" min="0" max="200" value="20"></label>
-        <label>Wiederholungen<input type="number" id="setRev" min="0" max="500" value="100"></label>
-      </div>
-    </details>
-
-    <details>
-      <summary>📋 JSON per Text einfügen</summary>
-      <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
-      <button class="primary" id="pasteLoad" style="width:100%;">Aus Text laden</button>
-    </details>
-
-    <div class="footer-note">
-      <b>Deutsch → Englisch</b>. Karte antippen oder Leertaste zum Drehen. Mit 1–4 bewerten. 
-      Fehlgeschlagene Karten wiederholen sich in derselben Sitzung. Fortschritt wird automatisch lokal gespeichert. 
-      Nutze Sichern/Laden für Backups im Handy-Speicher.
-    </div>
+  <div class="footer-note">
+    <b>Deutsch &rarr; Englisch</b>. Karte antippen oder Leertaste zum Drehen. Mit 1&ndash;4 bewerten.
+    Fehlerhafte Karten kommen in derselben Sitzung wieder. Fortschritt wird automatisch lokal gespeichert.
+    Mit Sichern/Laden kannst du ein Backup in die Dateien-App exportieren.
   </div>
 </main>
 <input type="file" id="vocabFile" accept=".json,application/json,text/plain"/>
 <input type="file" id="stateFile" accept=".json,application/json,text/plain"/>
 <div class="toast" id="toast"></div>
 
+<!-- First-launch onboarding (blocks until settings are chosen) -->
+<div class="overlay hidden" id="onboard">
+  <div class="modal">
+    <h2>Willkommen! &#128075;</h2>
+    <p>Bevor es losgeht, stelle bitte deinen t&auml;glichen Lernplan ein. Das dauert nur wenige Sekunden und l&auml;sst sich sp&auml;ter jederzeit &auml;ndern.</p>
+    <div class="field">
+      <label for="obMinutes">Minuten pro Tag</label>
+      <input type="number" id="obMinutes" min="1" max="120" value="15"/>
+      <div class="sub">Wie lange m&ouml;chtest du t&auml;glich lernen?</div>
+    </div>
+    <div class="field">
+      <label for="obNew">Neue W&ouml;rter pro Tag</label>
+      <input type="number" id="obNew" min="0" max="200" value="20"/>
+      <div class="sub">Maximalanzahl neuer Vokabeln pro Sitzung.</div>
+    </div>
+    <div class="field">
+      <label for="obRev">Wiederholungen pro Tag</label>
+      <input type="number" id="obRev" min="0" max="500" value="100"/>
+      <div class="sub">Maximalanzahl f&auml;lliger Wiederholungen pro Sitzung.</div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="obSave">Einstellungen speichern</button>
+    </div>
+  </div>
+</div>
+
 <script>
 "use strict";
-var LS_KEY = "vokabeltrainer_v5_de_mobile";
+var LS_KEY = "vokabeltrainer_v5_de";
 var DAY = 86400000, MIN = 60000;
 var cards = [];
 var enabledTags = new Set();
 var settings = {minutesPerDay:15, newPerDay:20, reviewsPerDay:100};
 var today = "", newToday = 0, revToday = 0;
 var session = null, queue = [], currentId = null, flipped = false, tickHandle = null;
-var hasCompletedSetup = false;
+var onboarded = false;
 
 function $(s){ return document.querySelector(s); }
 function now(){ return Date.now(); }
@@ -194,45 +181,32 @@ function esc(s){ return String(s).replace(/[&<>"]/g, function(m){ return {"&":"&
 function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("show");},1500); }
 function findCard(id){ for(var i=0;i<cards.length;i++){ if(cards[i].id===id) return cards[i]; } return null; }
 
-// --- Persistence ---
-function save(){ 
-  try{ 
+function save(){
+  try{
     localStorage.setItem(LS_KEY, JSON.stringify({
-      cards: cards, 
-      enabledTags: Array.from(enabledTags), 
-      settings: settings, 
-      today: today, 
-      newToday: newToday, 
-      revToday: revToday,
-      hasCompletedSetup: hasCompletedSetup
-    })); 
-  } catch(e){ toast("Speicher voll! Bitte sichern."); } 
+      cards: cards, enabledTags: Array.from(enabledTags), settings: settings,
+      today: today, newToday: newToday, revToday: revToday, onboarded: onboarded
+    }));
+  } catch(e){ toast("Speicher voll! Bitte sichern."); }
 }
-function loadState(){ 
-  try{ 
-    var d = JSON.parse(localStorage.getItem(LS_KEY)); 
-    if(d && Array.isArray(d.cards)){ 
-      cards = d.cards; 
-      if(d.enabledTags) enabledTags = new Set(d.enabledTags); 
-      if(d.settings) settings = d.settings; 
+function loadState(){
+  try{
+    var d = JSON.parse(localStorage.getItem(LS_KEY));
+    if(d && Array.isArray(d.cards)){
+      cards = d.cards;
+      if(d.enabledTags) enabledTags = new Set(d.enabledTags);
+      if(d.settings) settings = d.settings;
       today = d.today || ""; newToday = d.newToday||0; revToday = d.revToday||0;
-      hasCompletedSetup = !!d.hasCompletedSetup;
-    } 
-  } catch(e){} 
+      onboarded = !!d.onboarded;
+    }
+  } catch(e){}
 }
 function rolloverDay(){ var k=dayKey(now()); if(today!==k){ today=k; newToday=0; revToday=0; save(); } }
 
-// --- Spaced Repetition ---
 function schedule(card, rating){
   if(typeof card.reps !== "number"){ card.ease=2.5; card.interval=0; card.reps=0; card.lapses=0; }
-  if(rating === 0){ 
-    card.lapses++; card.reps=0; card.ease=Math.max(1.3, card.ease-0.2); 
-    card.interval=0; card.due=now()+10*MIN; return "learn"; 
-  }
-  if(rating === 1){ 
-    card.ease=Math.max(1.3, card.ease-0.15); 
-    card.interval=0; card.due=now()+5*MIN; return "learn"; 
-  }
+  if(rating === 0){ card.lapses++; card.reps=0; card.ease=Math.max(1.3, card.ease-0.2); card.interval=0; card.due=now()+10*MIN; return "learn"; }
+  if(rating === 1){ card.ease=Math.max(1.3, card.ease-0.15); card.interval=0; card.due=now()+5*MIN; return "learn"; }
   var q = rating===2 ? 4 : 5;
   card.ease = Math.max(1.3, card.ease + (0.1-(5-q)*(0.08+(5-q)*0.02)));
   if(card.reps===0){ card.interval = rating===3 ? 4 : 1; }
@@ -242,37 +216,31 @@ function schedule(card, rating){
 }
 function previewLabels(card){
   return ["nochmal","schwer",
-    (card.reps===0 ? "1T" : (card.reps===1 ? "6T" : Math.max(1,Math.round((card.interval||1)*card.ease))+"T")),
-    (card.reps===0 ? "4T" : (card.reps===1 ? "6T" : Math.max(1,Math.round((card.interval||1)*card.ease*1.3))+"T"))
+    (card.reps===0 ? "1 T" : (card.reps===1 ? "6 T" : Math.max(1,Math.round((card.interval||1)*card.ease))+" T")),
+    (card.reps===0 ? "4 T" : (card.reps===1 ? "6 T" : Math.max(1,Math.round((card.interval||1)*card.ease*1.3))+" T"))
   ];
 }
 
-// --- Session Building with Tag Filtering ---
 function getFilteredCards(){
   if(enabledTags.size === 0) return cards;
-  return cards.filter(function(c){ return enabledTags.has(c.tags); });
+  return cards.filter(function(c){ return enabledTags.has(c.tags || "__none__"); });
 }
 
 function buildSession(){
   rolloverDay();
   var pool = getFilteredCards();
-  var dueReviews = pool.filter(function(c){ return c.reps>0 && c.due && c.due<=now(); })
-                       .sort(function(a,b){ return a.due-b.due; });
+  var dueReviews = pool.filter(function(c){ return c.reps>0 && c.due && c.due<=now(); }).sort(function(a,b){ return a.due-b.due; });
   var fresh = pool.filter(function(c){ return !c.reps || c.reps===0; });
-  
   var revBudget = Math.max(0, settings.reviewsPerDay - revToday);
   var newBudget = Math.max(0, settings.newPerDay - newToday);
-  
   var reviews = dueReviews.slice(0, revBudget).map(function(c){ return c.id; });
   var news = fresh.slice(0, newBudget).map(function(c){ return c.id; });
-  
   var planned=[], ri=0, ni=0;
   while(ri<reviews.length || ni<news.length){
     for(var k=0; k<3 && ri<reviews.length; k++){ planned.push(reviews[ri++]); }
     if(ni<news.length){ planned.push(news[ni++]); }
     if(ri>=reviews.length){ while(ni<news.length) planned.push(news[ni++]); }
   }
-  
   session = {start:now(), plannedIds:planned.slice(), done:0};
   queue = planned.slice(); currentId=null; flipped=false;
   startTimer(); nextCard();
@@ -294,20 +262,14 @@ function rate(r){
   var outcome = schedule(c,r);
   if(wasNew && outcome==="grad") newToday++;
   else if(!wasNew && outcome==="grad") revToday++;
-  
-  if(outcome==="learn"){ 
-    var pos = Math.min(queue.length, r===0 ? 3 : 6); 
-    queue.splice(pos, 0, c.id); 
-  }
+  if(outcome==="learn"){ var pos = Math.min(queue.length, r===0 ? 3 : 6); queue.splice(pos, 0, c.id); }
   session.done++; save(); nextCard();
 }
 
-// --- Timer ---
 function startTimer(){ stopTimer(); tickHandle=setInterval(function(){ updatePlanbar(); if(timeUp()&&!flipped) nextCard(); }, 1000); }
 function stopTimer(){ if(tickHandle){ clearInterval(tickHandle); tickHandle=null; } }
 function fmt(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000); var m=Math.floor(s/60); return m+":"+("0"+(s%60)).slice(-2); }
 
-// --- Rendering ---
 function updatePlanbar(){
   var bar=$("#planbar"), fill=$("#progFill");
   if(!session){ bar.innerHTML=""; fill.style.width="0%"; return; }
@@ -316,43 +278,38 @@ function updatePlanbar(){
   bar.innerHTML = '<span>Heute: <b>'+session.done+'</b> / '+total+'</span>' +
                   '<span>Zeit: <span class="timer">'+fmt(timeLeftMs())+'</span></span>' +
                   '<span>Neu: <b>'+newToday+'</b>/'+settings.newPerDay+'</span>' +
-                  '<span>Wdh: <b>'+revToday+'</b>/'+settings.reviewsPerDay+'</span>';
+                  '<span>Wdh.: <b>'+revToday+'</b>/'+settings.reviewsPerDay+'</span>';
 }
 
 function renderFilters(){
   var list = $("#filterList");
   var tagMap = {};
-  cards.forEach(function(c){ 
-    var t = c.tags || "Ohne Tag"; 
-    if(!tagMap[t]) tagMap[t] = 0; 
-    tagMap[t]++; 
+  cards.forEach(function(c){
+    var t = c.tags || "Ohne Tag";
+    if(!tagMap[t]) tagMap[t] = 0;
+    tagMap[t]++;
   });
-  
+  var allEnabled = enabledTags.size === 0;
   var html = '';
   Object.keys(tagMap).sort().forEach(function(tag){
-    var isActive = enabledTags.size === 0 || enabledTags.has(tag);
-    var icon = isActive ? '✓' : '○';
+    var isActive = allEnabled || enabledTags.has(tag);
     var cls = isActive ? 'active' : 'disabled';
     html += '<label class="filter-chip '+cls+'">' +
+            '<span class="filter-dot"></span>' +
             '<input type="checkbox" data-tag="'+esc(tag)+'" '+(isActive?'checked':'')+' onchange="toggleTag(this)">' +
-            '<span class="filter-icon">'+icon+'</span> ' +
             esc(tag) + ' <span class="filter-count">('+tagMap[tag]+')</span></label>';
   });
+  if(html === '') html = '<p style="font-size:12px;color:var(--muted);">Noch keine Tags &ndash; importiere zuerst Vokabeln.</p>';
   list.innerHTML = html;
 }
 
 window.toggleTag = function(el){
   var tag = el.getAttribute('data-tag');
-  if(el.checked){
-    enabledTags.add(tag);
-  } else {
-    enabledTags.delete(tag);
+  if(enabledTags.size === 0){
+    cards.forEach(function(c){ enabledTags.add(c.tags || "__none__"); });
   }
-  if(enabledTags.size === 0 && cards.length > 0){
-    cards.forEach(function(c){ if(c.tags) enabledTags.add(c.tags); });
-    renderFilters();
-  }
-  save();
+  if(el.checked){ enabledTags.add(tag); } else { enabledTags.delete(tag); }
+  save(); renderFilters();
   if(session) buildSession();
 };
 
@@ -363,45 +320,41 @@ function render(){
   var total = pool.length;
   var due = pool.filter(function(c){ return c.reps>0 && c.due && c.due<=now(); }).length;
   var learned = pool.filter(function(c){ return c.reps>0; }).length;
-  
-  stats.innerHTML = total ? ('<span>Karten: <b>'+total+'</b></span><span>Fällig: <b>'+due+'</b></span><span>Gelernt: <b>'+learned+'</b></span>') : "";
-  
-  if(total===0){ 
-    stage.innerHTML='<div class="empty"><h2>Keine Vokabeln geladen</h2><p>Importiere eine JSON-Datei oder füge unten Daten ein, um zu beginnen.</p><button class="primary" onclick="$(\'#vocabFile\').click()">JSON importieren</button></div>'; 
-    return; 
-  }
-  if(!session){ 
-    stage.innerHTML='<div class="done"><h2>Bereit für heute?</h2><p>Deutsch wird gezeigt → Englisch sagen. Ziel: '+settings.minutesPerDay+' Min/Tag.</p><div class="row"><button class="primary" onclick="buildSession()">Sitzung starten</button></div></div>'; 
-    return; 
-  }
-  if(!currentId){
-    var msg = timeUp() ? "Zeit um – super gemacht!" : "Alle Karten für heute geschafft!";
-    var remaining = queue.length;
-    stage.innerHTML='<div class="done"><h2>'+msg+' 🎉</h2><p>Bewertet: <b>'+session.done+'</b>. Komm morgen wieder für fällige Wiederholungen.</p><div class="row"><button class="primary" onclick="buildSession()">Neue Sitzung</button>'+(remaining>0?'<button onclick="continueSession()">Weiterlernen ('+remaining+' übrig)</button>':'')+'</div></div>';
+  stats.innerHTML = total ? ('<span>Karten: <b>'+total+'</b></span><span>F&auml;llig: <b>'+due+'</b></span><span>Gelernt: <b>'+learned+'</b></span>') : "";
+
+  if(total===0){
+    stage.innerHTML='<div class="empty"><h2>Keine Vokabeln geladen</h2><p>Importiere eine JSON-Datei oder f&uuml;ge unten JSON-Text ein, um zu starten.</p><button class="primary" onclick="$(\'#vocabFile\').click()">JSON importieren</button></div>';
     return;
   }
-  
+  if(!session){
+    stage.innerHTML='<div class="done"><h2>Bereit f&uuml;r heute?</h2><p>Deutsch wird gezeigt &ndash; sag das englische Wort. Ziel: '+settings.minutesPerDay+' Min./Tag.</p><div class="row"><button class="primary" onclick="buildSession()">Sitzung starten</button></div></div>';
+    return;
+  }
+  if(!currentId){
+    var msg = timeUp() ? "Zeit f&uuml;r heute ist um &ndash; super!" : "Alle Karten f&uuml;r heute geschafft!";
+    var remaining = queue.length;
+    stage.innerHTML='<div class="done"><h2>'+msg+' &#127881;</h2><p>Bewertet: <b>'+session.done+'</b>. Komm morgen wieder &ndash; f&auml;llige W&ouml;rter werden automatisch wiederholt.</p><div class="row"><button class="primary" onclick="buildSession()">Neue Sitzung</button>'+(remaining>0?'<button onclick="continueSession()">Weiter ('+remaining+' offen)</button>':'')+'</div></div>';
+    return;
+  }
   var c = findCard(currentId), iv = previewLabels(c);
   var tagHtml = c.tags ? '<div class="tag">'+esc(c.tags)+'</div>' : '';
-  var badge = '<div class="badge">'+((!c.reps||c.reps===0)?'NEU':'WDH')+'</div>';
+  var badge = '<div class="badge">'+((!c.reps||c.reps===0)?'NEU':'WDH.')+'</div>';
   var backIpa = c.ipa ? '<div class="ipa">'+esc(c.ipa)+'</div>' : '';
   var defHtml = c.definition ? '<div class="definition">'+esc(c.definition)+'</div>' : '';
   var exHtml = c.example ? '<div class="example">'+esc(c.example)+'</div>' : '';
-  
   var html = '<div class="card-wrap"><div class="card '+(flipped?'flipped':'')+'" id="card">' +
              '<div class="face front" onclick="flip()">'+tagHtml+badge+
              '<div class="term">'+esc(c.translation)+'</div><div class="hint">Antippen zum Drehen</div></div>' +
              '<div class="face back">'+tagHtml+badge+
              '<div class="translation">'+esc(c.term)+'</div>'+backIpa+defHtml+exHtml+'</div></div></div>';
-             
-  if(flipped){ 
+  if(flipped){
     html += '<div class="ratings">' +
             '<button class="rate again" onclick="rate(0)">Nochmal<small>'+iv[0]+'</small></button>' +
             '<button class="rate" onclick="rate(1)">Schwer<small>'+iv[1]+'</small></button>' +
             '<button class="rate good" onclick="rate(2)">Gut<small>'+iv[2]+'</small></button>' +
-            '<button class="rate good" onclick="rate(3)">Einfach<small>'+iv[3]+'</small></button></div>'; 
-  } else { 
-    html += '<div class="hint" style="text-align:center;margin-top:14px;">Antippen zum Drehen</div>'; 
+            '<button class="rate good" onclick="rate(3)">Einfach<small>'+iv[3]+'</small></button></div>';
+  } else {
+    html += '<div class="hint" style="text-align:center;margin-top:14px;">Antippen zum Drehen</div>';
   }
   stage.innerHTML = html;
 }
@@ -409,7 +362,6 @@ function render(){
 function flip(){ flipped=!flipped; render(); }
 function continueSession(){ session.start=now(); startTimer(); nextCard(); }
 
-// --- Import / Export ---
 function ingest(data){
   if(!Array.isArray(data)) throw new Error("Muss ein JSON-Array sein.");
   var added=0;
@@ -417,142 +369,122 @@ function ingest(data){
     if(!item.term || !item.translation) return;
     if(cards.some(function(c){ return c.term===item.term && c.translation===item.translation; })) return;
     cards.push({
-      id:uid(), term:String(item.term), ipa:item.ipa||"", 
-      translation:String(item.translation), definition:item.definition||"", 
-      example:item.example||"", tags:item.tags||"", 
+      id:uid(), term:String(item.term), ipa:item.ipa||"",
+      translation:String(item.translation), definition:item.definition||"",
+      example:item.example||"", tags:item.tags||"",
       ease:2.5, interval:0, due:0, reps:0, lapses:0
     });
     added++;
   });
-  if(enabledTags.size === 0) cards.forEach(function(c){ if(c.tags) enabledTags.add(c.tags); });
+  if(enabledTags.size === 0) cards.forEach(function(c){ enabledTags.add(c.tags || "__none__"); });
   save(); renderFilters(); session=null; render(); return added;
 }
 
 $("#importBtn").onclick = function(){ $("#vocabFile").click(); };
-$("#vocabFile").onchange = function(e){ 
-  var f=e.target.files[0]; if(!f) return; 
-  var rd=new FileReader(); 
-  rd.onload=function(){ 
-    try{ toast(ingest(JSON.parse(rd.result))+" Wörter importiert"); } 
-    catch(err){ alert("Import-Fehler: "+err.message); } 
-    e.target.value=""; 
-  }; 
-  rd.readAsText(f); 
+$("#vocabFile").onchange = function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{ toast(ingest(JSON.parse(rd.result))+" Vokabeln importiert"); }
+    catch(err){ alert("Importfehler: "+err.message); }
+    e.target.value="";
+  };
+  rd.readAsText(f);
 };
 
-$("#pasteLoad").onclick = function(){ 
-  try{ 
-    var txt=$("#pasteBox").value.trim(); 
-    if(!txt){ toast("Bitte JSON einfügen"); return; } 
-    toast(ingest(JSON.parse(txt))+" Wörter geladen"); 
-    $("#pasteBox").value=""; 
-  } catch(err){ alert("Fehler: "+err.message); } 
+$("#pasteLoad").onclick = function(){
+  try{
+    var txt=$("#pasteBox").value.trim();
+    if(!txt){ toast("Bitte JSON einf&uuml;gen"); return; }
+    toast(ingest(JSON.parse(txt))+" Vokabeln geladen");
+    $("#pasteBox").value="";
+  } catch(err){ alert("Fehler: "+err.message); }
 };
 
-$("#exportBtn").onclick = function(){ 
-  if(cards.length===0){ toast("Keine Daten zum Sichern"); return; } 
-  var payload={type:"vokabel-save",version:5,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,hasCompletedSetup:hasCompletedSetup}; 
-  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}); 
-  var a=document.createElement("a"); 
-  a.href=URL.createObjectURL(blob); 
-  a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json"; 
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); 
-  toast("Fortschritt gesichert!"); 
+$("#exportBtn").onclick = function(){
+  if(cards.length===0){ toast("Nichts zu sichern"); return; }
+  var payload={type:"vokabel-save",version:5,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  toast("Fortschritt gesichert!");
 };
 
 $("#loadBtn").onclick = function(){ $("#stateFile").click(); };
-$("#stateFile").onchange = function(e){ 
-  var f=e.target.files[0]; if(!f) return; 
-  var rd=new FileReader(); 
-  rd.onload=function(){ 
-    try{ 
-      var d=JSON.parse(rd.result); 
-      if(d && d.type==="vokabel-save" && Array.isArray(d.cards)){ 
-        cards=d.cards; 
-        if(d.enabledTags) enabledTags=new Set(d.enabledTags); 
-        if(d.settings) settings=d.settings; 
+$("#stateFile").onchange = function(e){
+  var f=e.target.files[0]; if(!f) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var d=JSON.parse(rd.result);
+      if(d && d.type==="vokabel-save" && Array.isArray(d.cards)){
+        cards=d.cards;
+        if(d.enabledTags) enabledTags=new Set(d.enabledTags);
+        if(d.settings) settings=d.settings;
         today=d.today||dayKey(now()); newToday=d.newToday||0; revToday=d.revToday||0;
-        hasCompletedSetup = !!d.hasCompletedSetup;
-      } else if(Array.isArray(d)){ 
-        cards=[]; ingest(d); 
-      } else { throw new Error("Unbekanntes Format."); } 
-      save(); renderFilters(); syncSettingsUI(); checkSetupState(); render(); 
-      toast("Fortschritt geladen!"); 
-    } catch(err){ alert("Fehler: "+err.message); } 
-    e.target.value=""; 
-  }; 
-  rd.readAsText(f); 
+        if(d.onboarded) onboarded=true;
+      } else if(Array.isArray(d)){
+        cards=[]; ingest(d);
+      } else { throw new Error("Unbekanntes Format."); }
+      save(); renderFilters(); syncSettingsUI(); session=null; render();
+      if(!onboarded) showOnboarding();
+      toast("Fortschritt geladen!");
+    } catch(err){ alert("Fehler: "+err.message); }
+    e.target.value="";
+  };
+  rd.readAsText(f);
 };
 
-$("#resetBtn").onclick = function(){ 
-  if(!confirm("Gesamten Lernfortschritt zurücksetzen? Karten bleiben erhalten.")) return; 
-  cards.forEach(function(c){ c.ease=2.5; c.interval=0; c.due=0; c.reps=0; c.lapses=0; }); 
-  newToday=0; revToday=0; session=null; save(); render(); toast("Zurückgesetzt"); 
+$("#resetBtn").onclick = function(){
+  if(!confirm("Gesamten Lernfortschritt zur\u00fccksetzen? Vokabeln bleiben erhalten.")) return;
+  cards.forEach(function(c){ c.ease=2.5; c.interval=0; c.due=0; c.reps=0; c.lapses=0; });
+  newToday=0; revToday=0; session=null; save(); render(); toast("Zur\u00fcckgesetzt");
 };
 
-function syncSettingsUI(){ 
-  $("#setMinutes").value=settings.minutesPerDay; 
-  $("#setNew").value=settings.newPerDay; 
-  $("#setRev").value=settings.reviewsPerDay; 
+function syncSettingsUI(){
+  $("#setMinutes").value=settings.minutesPerDay;
+  $("#setNew").value=settings.newPerDay;
+  $("#setRev").value=settings.reviewsPerDay;
 }
-function bindSetting(id,key){ 
-  $(id).onchange=function(){ 
-    var v=parseInt(this.value,10); if(isNaN(v)||v<0) v=0; 
-    settings[key]=v; save(); updatePlanbar(); 
-  }; 
+function bindSetting(id,key){
+  $(id).onchange=function(){
+    var v=parseInt(this.value,10); if(isNaN(v)||v<0) v=0;
+    settings[key]=v; save(); updatePlanbar();
+  };
 }
-bindSetting("#setMinutes","minutesPerDay"); 
-bindSetting("#setNew","newPerDay"); 
+bindSetting("#setMinutes","minutesPerDay");
+bindSetting("#setNew","newPerDay");
 bindSetting("#setRev","reviewsPerDay");
 
-document.addEventListener("keydown",function(e){ 
-  if(!currentId) return; 
-  if(e.code==="Space"){ e.preventDefault(); flip(); return; } 
-  if(flipped && ["1","2","3","4"].indexOf(e.key)>=0){ rate(parseInt(e.key,10)-1); } 
-});
-
-// --- First Launch Setup Logic ---
-function checkSetupState(){
-  if(!hasCompletedSetup){
-    $("#setupScreen").style.display = "block";
-    $("#trainerUI").style.display = "none";
-    // Pre-fill setup fields with defaults
-    $("#setupMinutes").value = settings.minutesPerDay;
-    $("#setupNew").value = settings.newPerDay;
-    $("#setupRev").value = settings.reviewsPerDay;
-  } else {
-    $("#setupScreen").style.display = "none";
-    $("#trainerUI").style.display = "block";
-  }
+/* ---- Forced first-launch onboarding ---- */
+function showOnboarding(){
+  $("#obMinutes").value = settings.minutesPerDay;
+  $("#obNew").value = settings.newPerDay;
+  $("#obRev").value = settings.reviewsPerDay;
+  $("#onboard").classList.remove("hidden");
 }
-
-$("#saveSetupBtn").onclick = function(){
-  var m = parseInt($("#setupMinutes").value, 10);
-  var n = parseInt($("#setupNew").value, 10);
-  var r = parseInt($("#setupRev").value, 10);
-  
-  if(isNaN(m) || m < 1) m = 15;
-  if(isNaN(n) || n < 0) n = 20;
-  if(isNaN(r) || r < 0) r = 100;
-  
-  settings.minutesPerDay = m;
-  settings.newPerDay = n;
-  settings.reviewsPerDay = r;
-  hasCompletedSetup = true;
-  
-  save();
-  syncSettingsUI();
-  checkSetupState();
+function hideOnboarding(){ $("#onboard").classList.add("hidden"); }
+$("#obSave").onclick = function(){
+  var m=parseInt($("#obMinutes").value,10), n=parseInt($("#obNew").value,10), r=parseInt($("#obRev").value,10);
+  if(isNaN(m)||m<1) m=15; if(isNaN(n)||n<0) n=20; if(isNaN(r)||r<0) r=100;
+  settings.minutesPerDay=m; settings.newPerDay=n; settings.reviewsPerDay=r;
+  onboarded = true;
+  save(); syncSettingsUI(); hideOnboarding(); render();
   toast("Einstellungen gespeichert!");
 };
 
+document.addEventListener("keydown",function(e){
+  if(!$("#onboard").classList.contains("hidden")) return;
+  if(!currentId) return;
+  if(e.code==="Space"){ e.preventDefault(); flip(); return; }
+  if(flipped && ["1","2","3","4"].indexOf(e.key)>=0){ rate(parseInt(e.key,10)-1); }
+});
+
 // Init
-loadState(); 
-rolloverDay(); 
-syncSettingsUI(); 
-renderFilters(); 
-checkSetupState();
-if(hasCompletedSetup) render();
+loadState(); rolloverDay(); syncSettingsUI(); renderFilters(); render();
+if(!onboarded){ showOnboarding(); }
 </script>
 </body>
 </html>
