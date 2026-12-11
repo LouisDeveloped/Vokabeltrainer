@@ -2,71 +2,78 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Vokabeln"/>
 <title>Vokabeltrainer</title>
 <style>
-  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#9a9a9a;--line:#e6e6e2;--good:#2e7d32;--bad:#b23b3b;}
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#9a9a9a;--line:#e6e6e2;--good:#2e7d32;--bad:#b23b3b;--safe-b:env(safe-area-inset-bottom,0px);}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
   html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;height:100%;overflow:hidden;}
-  body{display:flex;flex-direction:column;align-items:center;}
-  header{width:100%;padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);}
-  .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;}
-  .toolbar{display:flex;gap:6px;}
-  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;}
-  button:hover{background:#efefec;}
-  button.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
-  main{width:100%;max-width:600px;padding:10px 16px 20px;flex:1;display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;}
-  .planbar{width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin:4px 0 6px;}
+  body{display:flex;flex-direction:column;}
+
+  header{width:100%;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--card);border-bottom:1px solid var(--line);flex-shrink:0;}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;text-align:center;}
+  .planbar{width:100%;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin-top:6px;min-height:16px;}
   .planbar b{color:var(--ink);}
   .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);}
-  .progress{width:100%;height:4px;background:#ececea;border-radius:4px;overflow:hidden;margin:2px 0 10px;}
+  .progress{width:100%;height:4px;background:#ececea;border-radius:4px;overflow:hidden;margin-top:6px;}
   .progress > i{display:block;height:100%;background:var(--ink);width:0%;transition:width .3s;}
-  .stats{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:0 0 12px;flex-wrap:wrap;justify-content:center;}
+
+  main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 16px 8px;display:flex;flex-direction:column;align-items:center;}
+  .stats{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:0 0 10px;flex-wrap:wrap;justify-content:center;}
   .stats b{color:var(--ink);}
-  .card-wrap{width:100%;perspective:1600px;flex-shrink:0;}
-  .card{position:relative;width:100%;min-height:320px;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.4,.2,.2,1);}
+  #stage{width:100%;max-width:600px;}
+
+  .card-wrap{width:100%;perspective:1600px;}
+  .card{position:relative;width:100%;min-height:46vh;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.4,.2,.2,1);}
   .card.flipped{transform:rotateY(180deg);}
-  .face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:auto;}
+  .face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:auto;}
   .front{cursor:pointer;}
   .back{transform:rotateY(180deg);}
-  .term{font-size:clamp(28px,8vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.5px;}
-  .ipa{color:var(--muted);font-size:16px;margin-top:8px;font-weight:500;}
-  .hint{color:var(--muted);font-size:13px;margin-top:20px;}
+  .term{font-size:clamp(26px,8vw,46px);font-weight:800;line-height:1.1;letter-spacing:-.5px;}
+  .ipa{color:var(--muted);font-size:15px;margin-top:8px;font-weight:500;}
+  .hint{color:var(--muted);font-size:13px;margin-top:18px;}
   .tag{position:absolute;top:12px;left:14px;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
   .badge{position:absolute;top:12px;right:14px;color:var(--muted);font-size:11px;font-weight:600;}
-  .translation{font-size:clamp(24px,7vw,44px);font-weight:800;line-height:1.1;}
+  .translation{font-size:clamp(24px,7vw,42px);font-weight:800;line-height:1.1;}
   .definition{font-size:15px;color:#3a3a3a;margin-top:14px;max-width:500px;line-height:1.5;}
   .example{font-size:13px;color:var(--muted);margin-top:12px;font-style:italic;max-width:500px;line-height:1.5;}
-  .ratings{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;margin-top:16px;}
-  .rate{padding:14px 6px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);}
-  .rate small{display:block;font-weight:500;color:var(--muted);font-size:10px;margin-top:3px;}
-  .rate.again:hover{border-color:var(--bad);color:var(--bad);}
-  .rate.good:hover{border-color:var(--good);color:var(--good);}
-  .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;width:100%;}
-  .empty h2{font-size:22px;margin:0 0 8px;}
-  .empty p{color:var(--muted);margin:0 0 16px;font-size:14px;}
-  .done{text-align:center;padding:36px 16px;}
-  .done h2{font-size:26px;margin:0 0 6px;}
-  .done p{color:var(--muted);margin:4px 0;font-size:14px;}
-  .done .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
-  input[type=file]{display:none;}
-  .footer-note{color:var(--muted);font-size:11px;margin-top:16px;text-align:center;max-width:500px;line-height:1.5;}
-  details{width:100%;margin-top:8px;color:var(--muted);font-size:12px;}
-  summary{cursor:pointer;font-weight:600;color:#666;padding:8px 0;}
-  textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:6px 0 10px;}
-  .settings{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;}
-  .settings label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#666;font-weight:600;}
-  .settings input{width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;}
-  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap;}
-  .toast.show{opacity:1;}
 
-  /* Tag filter chips with clear enabled/disabled states */
-  .filter-section{width:100%;margin-top:8px;}
-  .filter-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
-  .filter-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;font-weight:600;background:var(--card);cursor:pointer;user-select:none;transition:.15s;}
+  .ratings{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:100%;max-width:600px;margin-top:14px;}
+  .rate{padding:18px 6px;border-radius:12px;font-weight:700;font-size:15px;border:1px solid var(--line);background:var(--card);min-height:56px;}
+  .rate small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:3px;}
+  .rate.again:active{border-color:var(--bad);color:var(--bad);}
+  .rate.good:active{border-color:var(--good);color:var(--good);}
+
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;width:100%;}
+  .empty h2{font-size:21px;margin:0 0 8px;}
+  .empty p{color:var(--muted);margin:0 0 16px;font-size:14px;}
+  .done{text-align:center;padding:30px 16px;}
+  .done h2{font-size:24px;margin:0 0 6px;}
+  .done p{color:var(--muted);margin:4px 0;font-size:14px;}
+  .done .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;}
+  .done .row button{padding:14px 18px;font-size:15px;}
+
+  footer{width:100%;background:var(--card);border-top:1px solid var(--line);padding:10px 14px;padding-bottom:calc(10px + var(--safe-b));flex-shrink:0;}
+  .dock-buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;}
+  .dock-buttons button{padding:12px 4px;font-size:13px;border-radius:10px;}
+  .dock-buttons button.primary{font-size:13px;}
+  .dock-extras{margin-top:10px;}
+  details{width:100%;color:var(--muted);font-size:12px;margin-top:8px;}
+  summary{cursor:pointer;font-weight:600;color:#666;padding:10px 0;list-style:none;display:flex;align-items:center;justify-content:space-between;}
+  summary::-webkit-details-marker{display:none;}
+  summary::after{content:"\25BE";font-size:12px;color:var(--muted);transition:.2s;}
+  details[open] summary::after{transform:rotate(180deg);}
+  textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:6px 0 10px;}
+  .settings{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px;}
+  .settings label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#666;font-weight:600;}
+  .settings input{width:100%;padding:9px 8px;border:1px solid var(--line);border-radius:8px;font-size:14px;font-family:inherit;}
+  .full-btn{width:100%;padding:13px;font-size:14px;margin-top:4px;}
+
+  .filter-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+  .filter-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 11px;border:1px solid var(--line);border-radius:20px;font-size:12px;font-weight:600;background:var(--card);cursor:pointer;user-select:none;transition:.15s;}
   .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
   .filter-chip.disabled{background:#f0f0ee;color:#aaa;border-color:#eee;text-decoration:line-through;}
   .filter-chip input{display:none;}
@@ -75,68 +82,83 @@
   .filter-chip.active .filter-dot{background:#6fdc6f;}
   .filter-chip.disabled .filter-dot{background:#ddd;}
 
-  /* First-launch onboarding overlay */
+  input[type=file]{display:none;}
+  .footer-note{color:var(--muted);font-size:11px;margin-top:10px;text-align:center;line-height:1.5;}
+
+  .toast{position:fixed;bottom:calc(20px + var(--safe-b));left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap;}
+  .toast.show{opacity:1;}
+
   .overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;}
   .overlay.hidden{display:none;}
-  .modal{background:var(--card);border-radius:18px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);}
-  .modal h2{margin:0 0 6px;font-size:22px;}
-  .modal p{color:var(--muted);font-size:14px;margin:0 0 18px;line-height:1.5;}
+  .modal{background:var(--card);border-radius:18px;padding:26px 22px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow-y:auto;}
+  .modal h2{margin:0 0 6px;font-size:21px;}
+  .modal p{color:var(--muted);font-size:14px;margin:0 0 16px;line-height:1.5;}
   .modal .field{margin-bottom:14px;}
   .modal .field label{display:block;font-size:12px;font-weight:700;color:#555;margin-bottom:4px;}
-  .modal .field input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;}
+  .modal .field input{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:16px;font-family:inherit;}
   .modal .field .sub{font-size:11px;color:var(--muted);margin-top:3px;}
-  .modal .actions{display:flex;gap:8px;margin-top:8px;}
-  .modal .actions button{flex:1;padding:12px;font-size:15px;}
+  .modal .actions{display:flex;gap:8px;margin-top:6px;}
+  .modal .actions button{flex:1;padding:14px;font-size:15px;}
+
+  @media(max-width:360px){
+    .dock-buttons{grid-template-columns:repeat(2,1fr);}
+    .settings{grid-template-columns:1fr;}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Vokabeltrainer</div>
-  <div class="toolbar">
+  <div class="planbar" id="planbar"></div>
+  <div class="progress"><i id="progFill"></i></div>
+</header>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <div id="stage"></div>
+</main>
+
+<footer>
+  <div class="dock-buttons">
     <button id="importBtn" class="primary">Import</button>
     <button id="exportBtn">Sichern</button>
     <button id="loadBtn">Laden</button>
     <button id="resetBtn">Zur&uuml;ck</button>
   </div>
-</header>
-<main>
-  <div class="planbar" id="planbar"></div>
-  <div class="progress"><i id="progFill"></i></div>
-  <div class="stats" id="stats"></div>
-  <div id="stage" style="width:100%;"></div>
 
-  <details class="filter-section">
-    <summary>&#127991;&#65039; Vokabel-Tags &amp; Filter</summary>
-    <p style="font-size:12px;color:var(--muted);margin:4px 0;">Tippe auf einen Tag, um ihn zu aktivieren/deaktivieren. <span style="color:var(--good);">&#9679;</span> dunkel = aktiv &middot; durchgestrichen = deaktiviert.</p>
-    <div class="filter-list" id="filterList"></div>
-  </details>
+  <div class="dock-extras">
+    <details class="filter-section">
+      <summary>&#127991;&#65039; Vokabel-Tags &amp; Filter</summary>
+      <p style="font-size:12px;color:var(--muted);margin:2px 0 4px;">Tippe auf einen Tag zum Aktivieren/Deaktivieren. <span style="color:var(--good);">&#9679;</span> dunkel = aktiv &middot; durchgestrichen = deaktiviert.</p>
+      <div class="filter-list" id="filterList"></div>
+    </details>
 
-  <details>
-    <summary>&#9881;&#65039; T&auml;gliche Einstellungen</summary>
-    <div class="settings">
-      <label>Minuten<input type="number" id="setMinutes" min="1" max="120" value="15"></label>
-      <label>Neue W&ouml;rter<input type="number" id="setNew" min="0" max="200" value="20"></label>
-      <label>Wiederholungen<input type="number" id="setRev" min="0" max="500" value="100"></label>
+    <details>
+      <summary>&#9881;&#65039; T&auml;gliche Einstellungen</summary>
+      <div class="settings">
+        <label>Minuten<input type="number" id="setMinutes" min="1" max="120" value="15"></label>
+        <label>Neue W&ouml;rter<input type="number" id="setNew" min="0" max="200" value="20"></label>
+        <label>Wiederholungen<input type="number" id="setRev" min="0" max="500" value="100"></label>
+      </div>
+    </details>
+
+    <details>
+      <summary>&#128203; JSON per Text einf&uuml;gen</summary>
+      <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
+      <button class="primary full-btn" id="pasteLoad">Aus Text laden</button>
+    </details>
+
+    <div class="footer-note">
+      <b>Deutsch &rarr; Englisch</b>. Karte antippen oder Leertaste zum Drehen, dann mit den Kn&ouml;pfen bewerten.
+      Fehlerhafte Karten kommen in derselben Sitzung wieder. Fortschritt wird automatisch lokal gespeichert.
     </div>
-  </details>
-
-  <details>
-    <summary>&#128203; JSON per Text einf&uuml;gen</summary>
-    <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
-    <button class="primary" id="pasteLoad" style="width:100%;">Aus Text laden</button>
-  </details>
-
-  <div class="footer-note">
-    <b>Deutsch &rarr; Englisch</b>. Karte antippen oder Leertaste zum Drehen. Mit 1&ndash;4 bewerten.
-    Fehlerhafte Karten kommen in derselben Sitzung wieder. Fortschritt wird automatisch lokal gespeichert.
-    Mit Sichern/Laden kannst du ein Backup in die Dateien-App exportieren.
   </div>
-</main>
+</footer>
+
 <input type="file" id="vocabFile" accept=".json,application/json,text/plain"/>
 <input type="file" id="stateFile" accept=".json,application/json,text/plain"/>
 <div class="toast" id="toast"></div>
 
-<!-- First-launch onboarding (blocks until settings are chosen) -->
 <div class="overlay hidden" id="onboard">
   <div class="modal">
     <h2>Willkommen! &#128075;</h2>
@@ -164,7 +186,7 @@
 
 <script>
 "use strict";
-var LS_KEY = "vokabeltrainer_v5_de";
+var LS_KEY = "vokabeltrainer_v6_de";
 var DAY = 86400000, MIN = 60000;
 var cards = [];
 var enabledTags = new Set();
@@ -272,10 +294,10 @@ function fmt(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000); var m=Math.floor(s/6
 
 function updatePlanbar(){
   var bar=$("#planbar"), fill=$("#progFill");
-  if(!session){ bar.innerHTML=""; fill.style.width="0%"; return; }
+  if(!session){ bar.innerHTML='<span>Bereit &ndash; starte unten eine Sitzung</span>'; fill.style.width="0%"; return; }
   var total=session.plannedIds.length, pct=total ? Math.round(session.done/total*100) : 0;
   fill.style.width = Math.min(100,pct)+"%";
-  bar.innerHTML = '<span>Heute: <b>'+session.done+'</b> / '+total+'</span>' +
+  bar.innerHTML = '<span>Heute: <b>'+session.done+'</b>/'+total+'</span>' +
                   '<span>Zeit: <span class="timer">'+fmt(timeLeftMs())+'</span></span>' +
                   '<span>Neu: <b>'+newToday+'</b>/'+settings.newPerDay+'</span>' +
                   '<span>Wdh.: <b>'+revToday+'</b>/'+settings.reviewsPerDay+'</span>';
@@ -395,7 +417,7 @@ $("#vocabFile").onchange = function(e){
 $("#pasteLoad").onclick = function(){
   try{
     var txt=$("#pasteBox").value.trim();
-    if(!txt){ toast("Bitte JSON einf&uuml;gen"); return; }
+    if(!txt){ toast("Bitte JSON einf\u00fcgen"); return; }
     toast(ingest(JSON.parse(txt))+" Vokabeln geladen");
     $("#pasteBox").value="";
   } catch(err){ alert("Fehler: "+err.message); }
@@ -403,7 +425,7 @@ $("#pasteLoad").onclick = function(){
 
 $("#exportBtn").onclick = function(){
   if(cards.length===0){ toast("Nichts zu sichern"); return; }
-  var payload={type:"vokabel-save",version:5,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};
+  var payload={type:"vokabel-save",version:6,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};
   var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
   var a=document.createElement("a");
   a.href=URL.createObjectURL(blob);
@@ -458,7 +480,6 @@ bindSetting("#setMinutes","minutesPerDay");
 bindSetting("#setNew","newPerDay");
 bindSetting("#setRev","reviewsPerDay");
 
-/* ---- Forced first-launch onboarding ---- */
 function showOnboarding(){
   $("#obMinutes").value = settings.minutesPerDay;
   $("#obNew").value = settings.newPerDay;
@@ -482,7 +503,6 @@ document.addEventListener("keydown",function(e){
   if(flipped && ["1","2","3","4"].indexOf(e.key)>=0){ rate(parseInt(e.key,10)-1); }
 });
 
-// Init
 loadState(); rolloverDay(); syncSettingsUI(); renderFilters(); render();
 if(!onboarded){ showOnboarding(); }
 </script>
