@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <meta name="apple-mobile-web-app-title" content="Vokabeln"/>
+<meta name="theme-color" content="#16181d"/>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2316181d'/%3E%3Ctext x='90' y='78' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='62' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EV%3C/text%3E%3Cpath d='M52 112 h76' stroke='%232f6df0' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M64 132 h52' stroke='%235b616e' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%2316181d'/%3E%3Ctext x='90' y='78' font-family='-apple-system,Helvetica,Arial,sans-serif' font-size='62' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EV%3C/text%3E%3Cpath d='M52 112 h76' stroke='%232f6df0' stroke-width='9' stroke-linecap='round'/%3E%3Cpath d='M64 132 h52' stroke='%235b616e' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E"/>
 <title>Vokabeltrainer</title>
 <style>
   :root{
@@ -21,44 +24,51 @@
   body{display:flex;flex-direction:column;}
 
   header{flex-shrink:0;background:var(--card);border-bottom:1px solid var(--line);
-    padding:calc(8px + var(--safe-t)) 16px 8px;}
+    padding:calc(6px + var(--safe-t)) 16px 7px;}
   .toprow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-  .brand{font-weight:700;font-size:16px;letter-spacing:-.2px;display:flex;align-items:center;gap:8px;}
-  .brand .dot{width:9px;height:9px;border-radius:50%;background:var(--accent);}
-  .gear{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--card);
+  .brand{font-weight:700;font-size:16px;letter-spacing:-.2px;display:flex;align-items:center;gap:9px;}
+  .logo{width:24px;height:24px;border-radius:7px;display:block;flex-shrink:0;}
+  .gear{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);
     display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--sub);}
   .gear svg{width:18px;height:18px;}
-  .meta{display:flex;gap:14px;margin-top:7px;font-size:12px;color:var(--muted);align-items:center;}
+  .meta{display:flex;gap:13px;margin-top:6px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap;}
   .meta b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums;}
   .meta .sep{width:1px;height:12px;background:var(--line2);}
-  .progress{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;}
+  .progress{height:3px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:7px;}
   .progress > i{display:block;height:100%;width:0%;background:var(--accent);transition:width .35s ease;}
 
-  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 16px 10px;gap:12px;}
+  main{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 16px 8px;gap:10px;}
   #stage{flex:1;min-height:0;display:flex;flex-direction:column;}
 
-  .card-wrap{flex:1;min-height:0;perspective:1600px;display:flex;}
-  .card{position:relative;width:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,.2,.2,1);}
+  .card-wrap{flex:1;min-height:0;perspective:1800px;display:flex;}
+  .card{position:relative;width:100%;transform-style:preserve-3d;
+    transition:transform .62s cubic-bezier(.2,.7,.2,1);}
   .card.flipped{transform:rotateY(180deg);}
   .face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;
     background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
-    padding:22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;}
+    padding:22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;overflow:auto;
+    will-change:transform;}
   .front{cursor:pointer;}
   .back{transform:rotateY(180deg);}
+  .card.flipping{filter:drop-shadow(0 14px 26px rgba(20,24,40,.16));}
   .tagpill{position:absolute;top:14px;left:14px;font-size:10.5px;font-weight:700;letter-spacing:.4px;
     text-transform:uppercase;color:var(--sub);background:var(--bg);border:1px solid var(--line);
     padding:4px 9px;border-radius:999px;}
-  .badge{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;letter-spacing:.4px;
-    color:var(--muted);}
+  .badge{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:var(--muted);}
   .term{font-size:clamp(27px,7.5vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.6px;}
   .ipa{color:var(--muted);font-size:15px;margin-top:10px;font-weight:500;}
   .hint{color:var(--muted);font-size:12.5px;margin-top:18px;display:flex;align-items:center;gap:6px;}
-  .hint .chev{opacity:.6;}
+  .hint .chev{opacity:.6;display:inline-block;animation:nudge 2.4s ease-in-out infinite;}
+  @keyframes nudge{0%,100%{transform:rotate(0)}50%{transform:rotate(180deg)}}
   .translation{font-size:clamp(26px,7vw,42px);font-weight:800;line-height:1.08;letter-spacing:-.5px;}
   .definition{font-size:14.5px;color:var(--sub);margin-top:14px;max-width:460px;line-height:1.5;}
   .example{font-size:13px;color:var(--muted);margin-top:11px;font-style:italic;max-width:460px;line-height:1.5;}
+  .card.flipped .back .translation{animation:pop .5s .12s both cubic-bezier(.2,.8,.2,1);}
+  @keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
 
-  .ratings{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;}
+  .ratings{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px;
+    animation:rise .35s both cubic-bezier(.2,.8,.2,1);}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
   .rate{padding:13px 4px 11px;border-radius:13px;font-weight:700;font-size:13.5px;border:1px solid var(--line2);
     background:var(--card);color:var(--ink);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;}
   .rate small{font-weight:600;color:var(--muted);font-size:10.5px;margin-top:2px;}
@@ -78,14 +88,14 @@
   .done .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;}
 
   footer{flex-shrink:0;background:var(--card);border-top:1px solid var(--line);
-    padding:9px 14px calc(9px + var(--safe-b));}
-  .actions{display:flex;gap:8px;}
-  .act{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px;border-radius:12px;
-    border:1px solid transparent;background:transparent;cursor:pointer;color:var(--sub);font-family:inherit;}
-  .act:active{background:var(--bg);}
-  .act svg{width:21px;height:21px;}
-  .act span{font-size:10.5px;font-weight:600;}
-  .act.primary{color:var(--accent);}
+    padding:10px 12px calc(10px + var(--safe-b));}
+  .actions{display:flex;gap:10px;}
+  .act{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 4px 10px;border-radius:14px;
+    border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--sub);font-family:inherit;min-height:62px;justify-content:center;}
+  .act:active{background:var(--bg);transform:scale(.97);}
+  .act svg{width:24px;height:24px;}
+  .act span{font-size:11.5px;font-weight:700;}
+  .act.primary{color:var(--accent);border-color:#d4e2fb;background:#f3f7ff;}
 
   .sheet-bg{position:fixed;inset:0;background:rgba(18,20,28,.4);z-index:90;opacity:0;pointer-events:none;transition:opacity .25s;}
   .sheet-bg.open{opacity:1;pointer-events:auto;}
@@ -119,7 +129,7 @@
   .note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px;}
 
   input[type=file]{display:none;}
-  .toast{position:fixed;left:50%;bottom:calc(78px + var(--safe-b));transform:translateX(-50%) translateY(8px);
+  .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(8px);
     background:var(--ink);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;font-weight:600;
     opacity:0;pointer-events:none;transition:.22s;z-index:120;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.2);}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
@@ -139,13 +149,17 @@
     .overlay{align-items:center;}
     .ob{border-radius:22px;}
     .ratings{max-width:560px;margin-left:auto;margin-right:auto;width:100%;}
+    .actions{max-width:560px;margin:0 auto;}
   }
 </style>
 </head>
 <body>
 <header>
   <div class="toprow">
-    <div class="brand"><span class="dot"></span>Vokabeltrainer</div>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 180 180" aria-hidden="true"><rect width="180" height="180" rx="40" fill="#16181d"/><text x="90" y="78" font-family="-apple-system,Helvetica,Arial,sans-serif" font-size="62" font-weight="800" fill="#ffffff" text-anchor="middle">V</text><path d="M52 112 h76" stroke="#2f6df0" stroke-width="9" stroke-linecap="round"/><path d="M64 132 h52" stroke="#5b616e" stroke-width="8" stroke-linecap="round"/></svg>
+      Vokabeltrainer
+    </div>
     <button class="gear" id="gearBtn" aria-label="Einstellungen">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -183,7 +197,6 @@
 <div class="sheet" id="sheet">
   <div class="grabber"></div>
   <h3>Einstellungen</h3>
-
   <div class="grp">
     <div class="lbl">T&auml;glicher Plan</div>
     <div class="numrow">
@@ -192,19 +205,16 @@
       <label>Wiederholungen<input type="number" id="setRev" min="0" max="500" value="100"></label>
     </div>
   </div>
-
   <div class="grp">
     <div class="lbl">Vokabel-Tags</div>
     <div class="chips" id="filterList"></div>
     <div class="note">Tippe zum Aktivieren/Deaktivieren. Gef&uuml;llt = aktiv, durchgestrichen = pausiert.</div>
   </div>
-
   <div class="grp">
     <div class="lbl">JSON per Text einf&uuml;gen</div>
     <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
     <div class="btnrow"><button class="primary" id="pasteLoad">Aus Text laden</button></div>
   </div>
-
   <div class="btnrow"><button id="closeSheet">Fertig</button></div>
 </div>
 
@@ -225,12 +235,12 @@
 
 <script>
 "use strict";
-var LS_KEY="vokabeltrainer_v7_de";
+var LS_KEY="vokabeltrainer_v8_de";
 var DAY=86400000, MIN=60000;
 var cards=[], enabledTags=new Set();
 var settings={minutesPerDay:15,newPerDay:20,reviewsPerDay:100};
 var today="", newToday=0, revToday=0;
-var session=null, queue=[], currentId=null, flipped=false, tickHandle=null, onboarded=false;
+var session=null, queue=[], currentId=null, flipped=false, tickHandle=null, onboarded=false, flipping=false;
 
 function $(s){return document.querySelector(s);}
 function now(){return Date.now();}
@@ -319,7 +329,7 @@ window.toggleTag=function(el){
 function render(){
   updatePlanbar();
   var stage=$("#stage"),pool=getFilteredCards(),total=pool.length;
-  if(total===0){stage.innerHTML='<div class="empty"><h2>Keine Vokabeln</h2><p>Importiere eine JSON-Datei oder füge unten in den Einstellungen JSON-Text ein.</p><button class="cta" onclick="$(\'#vocabFile\').click()">JSON importieren</button></div>';return;}
+  if(total===0){stage.innerHTML='<div class="empty"><h2>Keine Vokabeln</h2><p>Importiere eine JSON-Datei oder füge in den Einstellungen JSON-Text ein.</p><button class="cta" onclick="$(\'#vocabFile\').click()">JSON importieren</button></div>';return;}
   if(!session){stage.innerHTML='<div class="done"><h2>Bereit für heute?</h2><p>Deutsch wird gezeigt – sag das englische Wort. Ziel: '+settings.minutesPerDay+' Min./Tag.</p><button class="cta" onclick="buildSession()">Sitzung starten</button></div>';return;}
   if(!currentId){
     var msg=timeUp()?"Zeit um – stark!":"Alle Karten geschafft!";
@@ -345,7 +355,15 @@ function render(){
   }
   stage.innerHTML=html;
 }
-function flip(){flipped=!flipped;render();}
+function flip(){
+  if(flipping) return;
+  flipping=true;
+  var card=$("#card");
+  if(card) card.classList.add("flipping");
+  flipped=!flipped;
+  render();
+  setTimeout(function(){ var c2=$("#card"); if(c2) c2.classList.remove("flipping"); flipping=false; }, 640);
+}
 function continueSession(){session.start=now();startTimer();nextCard();}
 
 function ingest(data){
@@ -369,7 +387,7 @@ $("#closeSheet").onclick=closeSheet;
 $("#importBtn").onclick=function(){$("#vocabFile").click();};
 $("#vocabFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{toast(ingest(JSON.parse(rd.result))+" Vokabeln importiert");}catch(err){alert("Importfehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
 $("#pasteLoad").onclick=function(){try{var t=$("#pasteBox").value.trim();if(!t){toast("Bitte JSON einfügen");return;}toast(ingest(JSON.parse(t))+" Vokabeln geladen");$("#pasteBox").value="";}catch(err){alert("Fehler: "+err.message);}};
-$("#exportBtn").onclick=function(){if(!cards.length){toast("Nichts zu sichern");return;}var p={type:"vokabel-save",version:7,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Gesichert!");};
+$("#exportBtn").onclick=function(){if(!cards.length){toast("Nichts zu sichern");return;}var p={type:"vokabel-save",version:8,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Gesichert!");};
 $("#loadBtn").onclick=function(){$("#stateFile").click();};
 $("#stateFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(d&&d.type==="vokabel-save"&&Array.isArray(d.cards)){cards=d.cards;if(d.enabledTags)enabledTags=new Set(d.enabledTags);if(d.settings)settings=d.settings;today=d.today||dayKey(now());newToday=d.newToday||0;revToday=d.revToday||0;if(d.onboarded)onboarded=true;}else if(Array.isArray(d)){cards=[];ingest(d);}else throw new Error("Unbekanntes Format.");save();renderFilters();syncSettingsUI();session=null;render();if(!onboarded)showOnboarding();toast("Geladen!");}catch(err){alert("Fehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
 $("#resetBtn").onclick=function(){if(!confirm("Lernfortschritt zurücksetzen? Vokabeln bleiben."))return;cards.forEach(function(c){c.ease=2.5;c.interval=0;c.due=0;c.reps=0;c.lapses=0;});newToday=0;revToday=0;session=null;save();render();toast("Zurückgesetzt");};
