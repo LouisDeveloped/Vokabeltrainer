@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Vokabeln"/>
+<title>Vokabeltrainer</title>
+<style>
+  :root{--bg:#f7f7f5;--card:#fff;--ink:#141414;--muted:#9a9a9a;--line:#e6e6e2;--good:#2e7d32;--bad:#b23b3b;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Inter","Segoe UI",system-ui,-apple-system,Arial,sans-serif;height:100%;overflow:hidden;}
+  body{display:flex;flex-direction:column;align-items:center;}
+  header{width:100%;padding:12px 16px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--card);border-bottom:1px solid var(--line);}
+  .brand{font-weight:800;font-size:17px;letter-spacing:-.3px;}
+  .toolbar{display:flex;gap:6px;}
+  button{font-family:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;font-size:13px;font-weight:600;}
+  button:hover{background:#efefec;}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
+  main{width:100%;max-width:600px;padding:10px 16px 20px;flex:1;display:flex;flex-direction:column;align-items:center;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .planbar{width:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-size:12px;margin:4px 0 6px;}
+  .planbar b{color:var(--ink);}
+  .timer{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ink);}
+  .progress{width:100%;height:4px;background:#ececea;border-radius:4px;overflow:hidden;margin:2px 0 10px;}
+  .progress > i{display:block;height:100%;background:var(--ink);width:0%;transition:width .3s;}
+  .stats{display:flex;gap:14px;color:var(--muted);font-size:12px;margin:0 0 12px;flex-wrap:wrap;justify-content:center;}
+  .stats b{color:var(--ink);}
+  .card-wrap{width:100%;perspective:1600px;flex-shrink:0;}
+  .card{position:relative;width:100%;min-height:320px;transform-style:preserve-3d;transition:transform .4s cubic-bezier(.4,.2,.2,1);}
+  .card.flipped{transform:rotateY(180deg);}
+  .face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:auto;}
+  .front{cursor:pointer;}
+  .back{transform:rotateY(180deg);}
+  .term{font-size:clamp(28px,8vw,48px);font-weight:800;line-height:1.1;letter-spacing:-.5px;}
+  .ipa{color:var(--muted);font-size:16px;margin-top:8px;font-weight:500;}
+  .hint{color:var(--muted);font-size:13px;margin-top:20px;}
+  .tag{position:absolute;top:12px;left:14px;color:var(--muted);font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+  .badge{position:absolute;top:12px;right:14px;color:var(--muted);font-size:11px;font-weight:600;}
+  .translation{font-size:clamp(24px,7vw,44px);font-weight:800;line-height:1.1;}
+  .definition{font-size:15px;color:#3a3a3a;margin-top:14px;max-width:500px;line-height:1.5;}
+  .example{font-size:13px;color:var(--muted);margin-top:12px;font-style:italic;max-width:500px;line-height:1.5;}
+  .ratings{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%;margin-top:16px;}
+  .rate{padding:14px 6px;border-radius:10px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);}
+  .rate small{display:block;font-weight:500;color:var(--muted);font-size:10px;margin-top:3px;}
+  .rate.again:hover{border-color:var(--bad);color:var(--bad);}
+  .rate.good:hover{border-color:var(--good);color:var(--good);}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:40px 20px;text-align:center;width:100%;}
+  .empty h2{font-size:22px;margin:0 0 8px;}
+  .empty p{color:var(--muted);margin:0 0 16px;font-size:14px;}
+  .done{text-align:center;padding:36px 16px;}
+  .done h2{font-size:26px;margin:0 0 6px;}
+  .done p{color:var(--muted);margin:4px 0;font-size:14px;}
+  .done .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;}
+  input[type=file]{display:none;}
+  .footer-note{color:var(--muted);font-size:11px;margin-top:16px;text-align:center;max-width:500px;line-height:1.5;}
+  details{width:100%;margin-top:8px;color:var(--muted);font-size:12px;}
+  summary{cursor:pointer;font-weight:600;color:#666;padding:8px 0;}
+  textarea{width:100%;min-height:100px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:ui-monospace,Menlo,monospace;font-size:12px;margin:6px 0 10px;}
+  .settings{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;}
+  .settings label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:#666;font-weight:600;}
+  .settings input{width:80px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:13px;font-family:inherit;}
+  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:50;white-space:nowrap;}
+  .toast.show{opacity:1;}
+  
+  /* Tag Filter Styles */
+  .filter-section{width:100%;margin-top:8px;}
+  .filter-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  .filter-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;border:1px solid var(--line);border-radius:20px;font-size:12px;font-weight:600;background:var(--card);cursor:pointer;user-select:none;}
+  .filter-chip.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .filter-chip input{display:none;}
+  .filter-count{font-size:10px;opacity:.7;}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Vokabeltrainer</div>
+  <div class="toolbar">
+    <button id="importBtn" class="primary">Import</button>
+    <button id="exportBtn">Save</button>
+    <button id="loadBtn">Load</button>
+    <button id="resetBtn">Reset</button>
+  </div>
+</header>
+<main>
+  <div class="planbar" id="planbar"></div>
+  <div class="progress"><i id="progFill"></i></div>
+  <div class="stats" id="stats"></div>
+  <div id="stage" style="width:100%;"></div>
+  
+  <details class="filter-section">
+    <summary>🏷️ Vocabulary Tags & Filters</summary>
+    <p style="font-size:12px;color:var(--muted);margin:4px 0;">Tap tags to enable/disable them for sessions.</p>
+    <div class="filter-list" id="filterList"></div>
+  </details>
+
+  <details>
+    <summary>⚙️ Daily Settings</summary>
+    <div class="settings">
+      <label>Minutes<input type="number" id="setMinutes" min="1" max="120" value="15"></label>
+      <label>New Words<input type="number" id="setNew" min="0" max="200" value="20"></label>
+      <label>Reviews<input type="number" id="setRev" min="0" max="500" value="100"></label>
+    </div>
+  </details>
+
+  <details>
+    <summary>📋 Paste JSON Import</summary>
+    <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
+    <button class="primary" id="pasteLoad" style="width:100%;">Load from Text</button>
+  </details>
+
+  <div class="footer-note">
+    <b>Deutsch → Englisch</b>. Tap card or Space to flip. Rate 1–4. Failed cards repeat in same session. 
+    Progress auto-saves locally. Use Save/Load buttons to backup progress to phone storage.
+  </div>
+</main>
+<input type="file" id="vocabFile" accept=".json,application/json,text/plain"/>
+<input type="file" id="stateFile" accept=".json,application/json,text/plain"/>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var LS_KEY = "vokabeltrainer_v4_mobile";
+var DAY = 86400000, MIN = 60000;
+var cards = [];
+var enabledTags = new Set(); // Empty set = all enabled
+var settings = {minutesPerDay:15, newPerDay:20, reviewsPerDay:100};
+var today = "", newToday = 0, revToday = 0;
+var session = null, queue = [], currentId = null, flipped = false, tickHandle = null;
+
+function $(s){ return document.querySelector(s); }
+function now(){ return Date.now(); }
+function dayKey(t){ var d=new Date(t); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+function uid(){ return Math.random().toString(36).slice(2,10) + now().toString(36); }
+function esc(s){ return String(s).replace(/[&<>"]/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[m]; }); }
+function toast(msg){ var t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(function(){t.classList.remove("show");},1500); }
+function findCard(id){ for(var i=0;i<cards.length;i++){ if(cards[i].id===id) return cards[i]; } return null; }
+
+// --- Persistence ---
+function save(){ 
+  try{ 
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      cards: cards, 
+      enabledTags: Array.from(enabledTags), 
+      settings: settings, 
+      today: today, 
+      newToday: newToday, 
+      revToday: revToday 
+    })); 
+  } catch(e){ toast("Storage full! Export progress."); } 
+}
+function loadState(){ 
+  try{ 
+    var d = JSON.parse(localStorage.getItem(LS_KEY)); 
+    if(d && Array.isArray(d.cards)){ 
+      cards = d.cards; 
+      if(d.enabledTags) enabledTags = new Set(d.enabledTags); 
+      if(d.settings) settings = d.settings; 
+      today = d.today || ""; newToday = d.newToday||0; revToday = d.revToday||0; 
+    } 
+  } catch(e){} 
+}
+function rolloverDay(){ var k=dayKey(now()); if(today!==k){ today=k; newToday=0; revToday=0; save(); } }
+
+// --- Spaced Repetition ---
+function schedule(card, rating){
+  if(typeof card.reps !== "number"){ card.ease=2.5; card.interval=0; card.reps=0; card.lapses=0; }
+  if(rating === 0){ 
+    card.lapses++; card.reps=0; card.ease=Math.max(1.3, card.ease-0.2); 
+    card.interval=0; card.due=now()+10*MIN; return "learn"; 
+  }
+  if(rating === 1){ 
+    card.ease=Math.max(1.3, card.ease-0.15); 
+    card.interval=0; card.due=now()+5*MIN; return "learn"; 
+  }
+  var q = rating===2 ? 4 : 5;
+  card.ease = Math.max(1.3, card.ease + (0.1-(5-q)*(0.08+(5-q)*0.02)));
+  if(card.reps===0){ card.interval = rating===3 ? 4 : 1; }
+  else if(card.reps===1){ card.interval = 6; }
+  else{ card.interval = Math.round(card.interval * card.ease * (rating===3 ? 1.3 : 1)); }
+  card.reps++; card.due = now() + card.interval*DAY; return "grad";
+}
+function previewLabels(card){
+  return ["again","hard",
+    (card.reps===0 ? "1d" : (card.reps===1 ? "6d" : Math.max(1,Math.round((card.interval||1)*card.ease))+"d")),
+    (card.reps===0 ? "4d" : (card.reps===1 ? "6d" : Math.max(1,Math.round((card.interval||1)*card.ease*1.3))+"d"))
+  ];
+}
+
+// --- Session Building with Tag Filtering ---
+function getFilteredCards(){
+  if(enabledTags.size === 0) return cards; // All enabled
+  return cards.filter(function(c){ return enabledTags.has(c.tags); });
+}
+
+function buildSession(){
+  rolloverDay();
+  var pool = getFilteredCards();
+  var dueReviews = pool.filter(function(c){ return c.reps>0 && c.due && c.due<=now(); })
+                       .sort(function(a,b){ return a.due-b.due; });
+  var fresh = pool.filter(function(c){ return !c.reps || c.reps===0; });
+  
+  var revBudget = Math.max(0, settings.reviewsPerDay - revToday);
+  var newBudget = Math.max(0, settings.newPerDay - newToday);
+  
+  var reviews = dueReviews.slice(0, revBudget).map(function(c){ return c.id; });
+  var news = fresh.slice(0, newBudget).map(function(c){ return c.id; });
+  
+  var planned=[], ri=0, ni=0;
+  while(ri<reviews.length || ni<news.length){
+    for(var k=0; k<3 && ri<reviews.length; k++){ planned.push(reviews[ri++]); }
+    if(ni<news.length){ planned.push(news[ni++]); }
+    if(ri>=reviews.length){ while(ni<news.length) planned.push(news[ni++]); }
+  }
+  
+  session = {start:now(), plannedIds:planned.slice(), done:0};
+  queue = planned.slice(); currentId=null; flipped=false;
+  startTimer(); nextCard();
+}
+
+function timeLeftMs(){ if(!session) return 0; return settings.minutesPerDay*MIN - (now()-session.start); }
+function timeUp(){ return session && timeLeftMs() <= 0; }
+
+function nextCard(){
+  if(timeUp()){ currentId=null; render(); stopTimer(); return; }
+  queue = queue.filter(function(id){ return findCard(id); });
+  if(queue.length===0){ currentId=null; render(); stopTimer(); return; }
+  currentId = queue.shift(); flipped=false; render();
+}
+
+function rate(r){
+  var c = findCard(currentId); if(!c) return;
+  var wasNew = (!c.reps || c.reps===0);
+  var outcome = schedule(c,r);
+  if(wasNew && outcome==="grad") newToday++;
+  else if(!wasNew && outcome==="grad") revToday++;
+  
+  // Re-insert failed/hard cards into current session
+  if(outcome==="learn"){ 
+    var pos = Math.min(queue.length, r===0 ? 3 : 6); 
+    queue.splice(pos, 0, c.id); 
+  }
+  session.done++; save(); nextCard();
+}
+
+// --- Timer ---
+function startTimer(){ stopTimer(); tickHandle=setInterval(function(){ updatePlanbar(); if(timeUp()&&!flipped) nextCard(); }, 1000); }
+function stopTimer(){ if(tickHandle){ clearInterval(tickHandle); tickHandle=null; } }
+function fmt(ms){ if(ms<0) ms=0; var s=Math.floor(ms/1000); var m=Math.floor(s/60); return m+":"+("0"+(s%60)).slice(-2); }
+
+// --- Rendering ---
+function updatePlanbar(){
+  var bar=$("#planbar"), fill=$("#progFill");
+  if(!session){ bar.innerHTML=""; fill.style.width="0%"; return; }
+  var total=session.plannedIds.length, pct=total ? Math.round(session.done/total*100) : 0;
+  fill.style.width = Math.min(100,pct)+"%";
+  bar.innerHTML = '<span>Today: <b>'+session.done+'</b> / '+total+'</span>' +
+                  '<span>Time: <span class="timer">'+fmt(timeLeftMs())+'</span></span>' +
+                  '<span>New: <b>'+newToday+'</b>/'+settings.newPerDay+'</span>' +
+                  '<span>Rev: <b>'+revToday+'</b>/'+settings.reviewsPerDay+'</span>';
+}
+
+function renderFilters(){
+  var list = $("#filterList");
+  // Collect unique tags
+  var tagMap = {};
+  cards.forEach(function(c){ 
+    var t = c.tags || "Untagged"; 
+    if(!tagMap[t]) tagMap[t] = 0; 
+    tagMap[t]++; 
+  });
+  
+  var html = '';
+  Object.keys(tagMap).sort().forEach(function(tag){
+    var isActive = enabledTags.size === 0 || enabledTags.has(tag);
+    html += '<label class="filter-chip '+(isActive?'active':'')+'">' +
+            '<input type="checkbox" data-tag="'+esc(tag)+'" '+(isActive?'checked':'')+' onchange="toggleTag(this)">' +
+            esc(tag) + ' <span class="filter-count">('+tagMap[tag]+')</span></label>';
+  });
+  list.innerHTML = html;
+}
+
+window.toggleTag = function(el){
+  var tag = el.getAttribute('data-tag');
+  if(el.checked){
+    enabledTags.add(tag);
+  } else {
+    enabledTags.delete(tag);
+  }
+  // If nothing selected, select all
+  if(enabledTags.size === 0 && cards.length > 0){
+    cards.forEach(function(c){ if(c.tags) enabledTags.add(c.tags); });
+    renderFilters(); // Re-render to show all checked
+  }
+  save();
+  if(session) buildSession(); // Restart session with new filters
+};
+
+function render(){
+  updatePlanbar();
+  var stage=$("#stage"), stats=$("#stats");
+  var pool = getFilteredCards();
+  var total = pool.length;
+  var due = pool.filter(function(c){ return c.reps>0 && c.due && c.due<=now(); }).length;
+  var learned = pool.filter(function(c){ return c.reps>0; }).length;
+  
+  stats.innerHTML = total ? ('<span>Cards: <b>'+total+'</b></span><span>Due: <b>'+due+'</b></span><span>Learned: <b>'+learned+'</b></span>') : "";
+  
+  if(total===0){ 
+    stage.innerHTML='<div class="empty"><h2>No Vocabulary Loaded</h2><p>Import a JSON file or paste data below to begin.</p><button class="primary" onclick="$(\'#vocabFile\').click()">Import JSON</button></div>'; 
+    return; 
+  }
+  if(!session){ 
+    stage.innerHTML='<div class="done"><h2>Ready for Today?</h2><p>German shown → Say English. 15 min/day goal.</p><div class="row"><button class="primary" onclick="buildSession()">Start Session</button></div></div>'; 
+    return; 
+  }
+  if(!currentId){
+    var msg = timeUp() ? "Time's up – great job!" : "All cards done for today!";
+    var remaining = queue.length;
+    stage.innerHTML='<div class="done"><h2>'+msg+' 🎉</h2><p>Rated: <b>'+session.done+'</b>. Come back tomorrow for due reviews.</p><div class="row"><button class="primary" onclick="buildSession()">New Session</button>'+(remaining>0?'<button onclick="continueSession()">Continue ('+remaining+' left)</button>':'')+'</div></div>';
+    return;
+  }
+  
+  var c = findCard(currentId), iv = previewLabels(c);
+  var tagHtml = c.tags ? '<div class="tag">'+esc(c.tags)+'</div>' : '';
+  var badge = '<div class="badge">'+((!c.reps||c.reps===0)?'NEW':'REV')+'</div>';
+  var backIpa = c.ipa ? '<div class="ipa">'+esc(c.ipa)+'</div>' : '';
+  var defHtml = c.definition ? '<div class="definition">'+esc(c.definition)+'</div>' : '';
+  var exHtml = c.example ? '<div class="example">'+esc(c.example)+'</div>' : '';
+  
+  var html = '<div class="card-wrap"><div class="card '+(flipped?'flipped':'')+'" id="card">' +
+             '<div class="face front" onclick="flip()">'+tagHtml+badge+
+             '<div class="term">'+esc(c.translation)+'</div><div class="hint">Tap to flip</div></div>' +
+             '<div class="face back">'+tagHtml+badge+
+             '<div class="translation">'+esc(c.term)+'</div>'+backIpa+defHtml+exHtml+'</div></div></div>';
+             
+  if(flipped){ 
+    html += '<div class="ratings">' +
+            '<button class="rate again" onclick="rate(0)">Again<small>'+iv[0]+'</small></button>' +
+            '<button class="rate" onclick="rate(1)">Hard<small>'+iv[1]+'</small></button>' +
+            '<button class="rate good" onclick="rate(2)">Good<small>'+iv[2]+'</small></button>' +
+            '<button class="rate good" onclick="rate(3)">Easy<small>'+iv[3]+'</small></button></div>'; 
+  } else { 
+    html += '<div class="hint" style="text-align:center;margin-top:14px;">Tap to flip</div>'; 
+  }
+  stage.innerHTML = html;
+}
+
+function flip(){ flipped=!flipped; render(); }
+function continueSession(){ session.start=now(); startTimer(); nextCard(); }
+
+// --- Import / Export ---
+function ingest(data){
+  if(!Array.isArray(data)) throw new Error("Must be a JSON array.");
+  var added=0;
+  data.forEach(function(item){
+    if(!item.term || !item.translation) return;
+    if(cards.some(function(c){ return c.term===item.term && c.translation===item.translation; })) return;
+    cards.push({
+      id:uid(), term:String(item.term), ipa:item.ipa||"", 
+      translation:String(item.translation), definition:item.definition||"", 
+      example:item.example||"", tags:item.tags||"", 
+      ease:2.5, interval:0, due:0, reps:0, lapses:0
+    });
+    added++;
+  });
+  // Auto-enable all new tags
+  if(enabledTags.size === 0) cards.forEach(function(c){ if(c.tags) enabledTags.add(c.tags); });
+  save(); renderFilters(); session=null; render(); return added;
+}
+
+$("#importBtn").onclick = function(){ $("#vocabFile").click(); };
+$("#vocabFile").onchange = function(e){ 
+  var f=e.target.files[0]; if(!f) return; 
+  var rd=new FileReader(); 
+  rd.onload=function(){ 
+    try{ toast(ingest(JSON.parse(rd.result))+" words imported"); } 
+    catch(err){ alert("Import error: "+err.message); } 
+    e.target.value=""; 
+  }; 
+  rd.readAsText(f); 
+};
+
+$("#pasteLoad").onclick = function(){ 
+  try{ 
+    var txt=$("#pasteBox").value.trim(); 
+    if(!txt){ toast("Paste JSON first"); return; } 
+    toast(ingest(JSON.parse(txt))+" words loaded"); 
+    $("#pasteBox").value=""; 
+  } catch(err){ alert("Error: "+err.message); } 
+};
+
+$("#exportBtn").onclick = function(){ 
+  if(cards.length===0){ toast("No data to save"); return; } 
+  var payload={type:"vokabel-save",version:4,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday}; 
+  var blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}); 
+  var a=document.createElement("a"); 
+  a.href=URL.createObjectURL(blob); 
+  a.download="vocab-progress-"+new Date().toISOString().slice(0,10)+".json"; 
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); 
+  toast("Progress saved!"); 
+};
+
+$("#loadBtn").onclick = function(){ $("#stateFile").click(); };
+$("#stateFile").onchange = function(e){ 
+  var f=e.target.files[0]; if(!f) return; 
+  var rd=new FileReader(); 
+  rd.onload=function(){ 
+    try{ 
+      var d=JSON.parse(rd.result); 
+      if(d && d.type==="vokabel-save" && Array.isArray(d.cards)){ 
+        cards=d.cards; 
+        if(d.enabledTags) enabledTags=new Set(d.enabledTags); 
+        if(d.settings) settings=d.settings; 
+        today=d.today||dayKey(now()); newToday=d.newToday||0; revToday=d.revToday||0; 
+      } else if(Array.isArray(d)){ 
+        cards=[]; ingest(d); 
+      } else { throw new Error("Unknown format."); } 
+      save(); renderFilters(); session=null; syncSettingsUI(); render(); 
+      toast("Progress loaded!"); 
+    } catch(err){ alert("Error: "+err.message); } 
+    e.target.value=""; 
+  }; 
+  rd.readAsText(f); 
+};
+
+$("#resetBtn").onclick = function(){ 
+  if(!confirm("Reset ALL learning progress? Cards stay.")) return; 
+  cards.forEach(function(c){ c.ease=2.5; c.interval=0; c.due=0; c.reps=0; c.lapses=0; }); 
+  newToday=0; revToday=0; session=null; save(); render(); toast("Reset complete"); 
+};
+
+function syncSettingsUI(){ 
+  $("#setMinutes").value=settings.minutesPerDay; 
+  $("#setNew").value=settings.newPerDay; 
+  $("#setRev").value=settings.reviewsPerDay; 
+}
+function bindSetting(id,key){ 
+  $(id).onchange=function(){ 
+    var v=parseInt(this.value,10); if(isNaN(v)||v<0) v=0; 
+    settings[key]=v; save(); updatePlanbar(); 
+  }; 
+}
+bindSetting("#setMinutes","minutesPerDay"); 
+bindSetting("#setNew","newPerDay"); 
+bindSetting("#setRev","reviewsPerDay");
+
+document.addEventListener("keydown",function(e){ 
+  if(!currentId) return; 
+  if(e.code==="Space"){ e.preventDefault(); flip(); return; } 
+  if(flipped && ["1","2","3","4"].indexOf(e.key)>=0){ rate(parseInt(e.key,10)-1); } 
+});
+
+// Init
+loadState(); rolloverDay(); syncSettingsUI(); renderFilters(); render();
+</script>
+</body>
+</html>
