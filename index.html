@@ -127,6 +127,7 @@
   .sheet .btnrow button.primary{background:var(--ink);color:#fff;border-color:var(--ink);}
   .sheet .btnrow button:active{opacity:.85;}
   .note{font-size:11.5px;color:var(--muted);line-height:1.5;margin-top:4px;}
+  .legal{font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);text-align:center;}
 
   input[type=file]{display:none;}
   .toast{position:fixed;left:50%;bottom:calc(96px + var(--safe-b));transform:translateX(-50%) translateY(8px);
@@ -136,7 +137,7 @@
 
   .overlay{position:fixed;inset:0;background:rgba(18,20,28,.5);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
   .overlay.hidden{display:none;}
-  .ob{background:var(--card);border-radius:22px 22px 0 0;padding:24px 22px calc(24px + var(--safe-b));width:100%;max-width:480px;box-shadow:0 -10px 40px rgba(0,0,0,.25);}
+  .ob{background:var(--card);border-radius:22px 22px 0 0;padding:24px 22px calc(24px + var(--safe-b));width:100%;max-width:480px;box-shadow:0 -10px 40px rgba(0,0,0,.25);max-height:92vh;overflow-y:auto;}
   .ob h2{margin:0 0 5px;font-size:21px;letter-spacing:-.3px;}
   .ob p{color:var(--sub);font-size:14px;margin:0 0 18px;line-height:1.5;}
   .ob .field{margin-bottom:14px;}
@@ -144,6 +145,8 @@
   .ob .field input{width:100%;padding:12px;border:1px solid var(--line2);border-radius:11px;font-size:16px;font-family:inherit;}
   .ob .field .sub{font-size:11.5px;color:var(--muted);margin-top:4px;}
   .ob .cta{width:100%;margin-top:6px;}
+  .ob .legal-box{font-size:11px;color:var(--muted);line-height:1.55;margin-top:16px;padding:12px;background:var(--bg);border-radius:10px;border:1px solid var(--line);}
+  .ob .legal-box b{color:var(--sub);}
 
   @media(min-width:560px){
     .overlay{align-items:center;}
@@ -215,7 +218,12 @@
     <textarea id="pasteBox" placeholder='[ {"term":"historic","translation":"historisch"} ]'></textarea>
     <div class="btnrow"><button class="primary" id="pasteLoad">Aus Text laden</button></div>
   </div>
-  <div class="btnrow"><button id="closeSheet">Fertig</button></div>
+  <div class="legal">
+    Dieses Tool speichert Daten nur lokal auf deinem Ger&auml;t. Es werden keine personenbezogenen Daten an Server &uuml;bertragen.
+    Nutzung auf eigene Verantwortung. Keine Garantie f&uuml;r Lernerfolg oder Fehlerfreiheit.
+    &copy; 2026 &ndash; Freie Nutzung f&uuml;r Bildungszwecke gestattet (MIT-Lizenz).
+  </div>
+  <div class="btnrow" style="margin-top:14px;"><button id="closeSheet">Fertig</button></div>
 </div>
 
 <input type="file" id="vocabFile" accept=".json,application/json,text/plain"/>
@@ -229,18 +237,25 @@
     <div class="field"><label>Minuten pro Tag</label><input type="number" id="obMinutes" min="1" max="120" value="15"/><div class="sub">Wie lange m&ouml;chtest du t&auml;glich lernen?</div></div>
     <div class="field"><label>Neue W&ouml;rter pro Tag</label><input type="number" id="obNew" min="0" max="200" value="20"/><div class="sub">Maximal neue Vokabeln pro Sitzung.</div></div>
     <div class="field"><label>Wiederholungen pro Tag</label><input type="number" id="obRev" min="0" max="500" value="100"/><div class="sub">Maximal f&auml;llige Wiederholungen pro Sitzung.</div></div>
+    <div class="legal-box">
+      <b>Datenschutz &amp; Haftung:</b> Diese App speichert alle Daten ausschlie&szlig;lich lokal im Browser deines Ger&auml;ts (localStorage).
+      Es findet <b>keine</b> &Uuml;bertragung an externe Server statt, und es werden <b>keine</b> personenbezogenen Daten erhoben.
+      Die Software wird ohne jede Gew&auml;hrleistung bereitgestellt (&bdquo;as is&ldquo;).
+      Durch Klicken auf &bdquo;Los geht&rsquo;s&ldquo; stimmst du diesen Bedingungen zu.
+    </div>
     <button class="cta" id="obSave">Los geht&apos;s</button>
   </div>
 </div>
 
 <script>
 "use strict";
-var LS_KEY="vokabeltrainer_v8_de";
+var LS_KEY="vokabeltrainer_v9_de";
 var DAY=86400000, MIN=60000;
 var cards=[], enabledTags=new Set();
 var settings={minutesPerDay:15,newPerDay:20,reviewsPerDay:100};
 var today="", newToday=0, revToday=0;
 var session=null, queue=[], currentId=null, flipped=false, tickHandle=null, onboarded=false, flipping=false;
+var studyAllMode=false;
 
 function $(s){return document.querySelector(s);}
 function now(){return Date.now();}
@@ -250,8 +265,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._t);t._t=setTimeout(function(){t.classList.remove("show");},1600);}
 function findCard(id){for(var i=0;i<cards.length;i++){if(cards[i].id===id)return cards[i];}return null;}
 
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify({cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded}));}catch(e){toast("Speicher voll – bitte sichern.");}}
-function loadState(){try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&Array.isArray(d.cards)){cards=d.cards;if(d.enabledTags)enabledTags=new Set(d.enabledTags);if(d.settings)settings=d.settings;today=d.today||"";newToday=d.newToday||0;revToday=d.revToday||0;onboarded=!!d.onboarded;}}catch(e){}}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify({cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded,studyAllMode:studyAllMode}));}catch(e){toast("Speicher voll – bitte sichern.");}}
+function loadState(){try{var d=JSON.parse(localStorage.getItem(LS_KEY));if(d&&Array.isArray(d.cards)){cards=d.cards;if(d.enabledTags)enabledTags=new Set(d.enabledTags);if(d.settings)settings=d.settings;today=d.today||"";newToday=d.newToday||0;revToday=d.revToday||0;onboarded=!!d.onboarded;studyAllMode=!!d.studyAllMode;}}catch(e){}}
 function rolloverDay(){var k=dayKey(now());if(today!==k){today=k;newToday=0;revToday=0;save();}}
 
 function schedule(c,r){
@@ -273,6 +288,16 @@ function getFilteredCards(){if(enabledTags.size===0)return cards;return cards.fi
 function buildSession(){
   rolloverDay();
   var pool=getFilteredCards();
+  if(studyAllMode){
+    var unseen=pool.filter(function(c){return !c.reps||c.reps===0;});
+    if(unseen.length===0){ studyAllMode=false; save(); }
+    else {
+      var ids=unseen.map(function(c){return c.id;});
+      for(var i=ids.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=ids[i];ids[i]=ids[j];ids[j]=t;}
+      session={start:now(),plannedIds:ids.slice(),done:0,studyAll:true};
+      queue=ids.slice();currentId=null;flipped=false;startTimer();nextCard();return;
+    }
+  }
   var due=pool.filter(function(c){return c.reps>0&&c.due&&c.due<=now();}).sort(function(a,b){return a.due-b.due;});
   var fresh=pool.filter(function(c){return !c.reps||c.reps===0;});
   var rb=Math.max(0,settings.reviewsPerDay-revToday), nb=Math.max(0,settings.newPerDay-newToday);
@@ -280,20 +305,31 @@ function buildSession(){
   var news=fresh.slice(0,nb).map(function(c){return c.id;});
   var planned=[],ri=0,ni=0;
   while(ri<reviews.length||ni<news.length){for(var k=0;k<3&&ri<reviews.length;k++)planned.push(reviews[ri++]);if(ni<news.length)planned.push(news[ni++]);if(ri>=reviews.length)while(ni<news.length)planned.push(news[ni++]);}
-  session={start:now(),plannedIds:planned.slice(),done:0};queue=planned.slice();currentId=null;flipped=false;startTimer();nextCard();
+  session={start:now(),plannedIds:planned.slice(),done:0,studyAll:false};queue=planned.slice();currentId=null;flipped=false;startTimer();nextCard();
 }
-function timeLeftMs(){return session?settings.minutesPerDay*MIN-(now()-session.start):0;}
-function timeUp(){return session&&timeLeftMs()<=0;}
+
+function timeLeftMs(){
+  if(!session) return 0;
+  if(session.studyAll) return 999*60000;
+  return settings.minutesPerDay*MIN-(now()-session.start);
+}
+function timeUp(){return session && !session.studyAll && timeLeftMs()<=0;}
+
 function nextCard(){
   if(timeUp()){currentId=null;render();stopTimer();return;}
   queue=queue.filter(function(id){return findCard(id);});
-  if(!queue.length){currentId=null;render();stopTimer();return;}
+  if(!queue.length){
+    if(session && session.studyAll){ studyAllMode=false; save(); }
+    currentId=null;render();stopTimer();return;
+  }
   currentId=queue.shift();flipped=false;render();
 }
 function rate(r){
   var c=findCard(currentId);if(!c)return;
   var wasNew=!c.reps||c.reps===0, out=schedule(c,r);
-  if(wasNew&&out==="grad")newToday++;else if(!wasNew&&out==="grad")revToday++;
+  if(!session.studyAll){
+    if(wasNew&&out==="grad")newToday++;else if(!wasNew&&out==="grad")revToday++;
+  }
   if(out==="learn"){queue.splice(Math.min(queue.length,r===0?2:5),0,c.id);}
   session.done++;save();nextCard();
 }
@@ -306,7 +342,11 @@ function updatePlanbar(){
   if(!session){bar.innerHTML='<span>Bereit</span><span class="sep"></span><span>'+getFilteredCards().length+' Karten</span>';fill.style.width="0%";return;}
   var tot=session.plannedIds.length,pct=tot?Math.round(session.done/tot*100):0;
   fill.style.width=Math.min(100,pct)+"%";
-  bar.innerHTML='<span><b>'+fmt(timeLeftMs())+'</b> übrig</span><span class="sep"></span><span><b>'+session.done+'</b>/'+tot+'</span><span class="sep"></span><span>Neu <b>'+newToday+'</b></span><span class="sep"></span><span>Wdh. <b>'+revToday+'</b></span>';
+  if(session.studyAll){
+    bar.innerHTML='<span><b>Einführung</b></span><span class="sep"></span><span><b>'+session.done+'</b>/'+tot+' angesehen</span><span class="sep"></span><span>Alle neuen Wörter zuerst lernen</span>';
+  } else {
+    bar.innerHTML='<span><b>'+fmt(timeLeftMs())+'</b> übrig</span><span class="sep"></span><span><b>'+session.done+'</b>/'+tot+'</span><span class="sep"></span><span>Neu <b>'+newToday+'</b></span><span class="sep"></span><span>Wdh. <b>'+revToday+'</b></span>';
+  }
 }
 
 function renderFilters(){
@@ -330,11 +370,25 @@ function render(){
   updatePlanbar();
   var stage=$("#stage"),pool=getFilteredCards(),total=pool.length;
   if(total===0){stage.innerHTML='<div class="empty"><h2>Keine Vokabeln</h2><p>Importiere eine JSON-Datei oder füge in den Einstellungen JSON-Text ein.</p><button class="cta" onclick="$(\'#vocabFile\').click()">JSON importieren</button></div>';return;}
-  if(!session){stage.innerHTML='<div class="done"><h2>Bereit für heute?</h2><p>Deutsch wird gezeigt – sag das englische Wort. Ziel: '+settings.minutesPerDay+' Min./Tag.</p><button class="cta" onclick="buildSession()">Sitzung starten</button></div>';return;}
+  if(!session){
+    var introMsg = studyAllMode
+      ? '<p>Neue Vokabeln geladen. Starte eine Einführungssitzung, um alle Wörter einmal kennenzulernen – ohne Zeitlimit und Tagesbegrenzung.</p>'
+      : '<p>Deutsch wird gezeigt – sag das englische Wort. Ziel: '+settings.minutesPerDay+' Min./Tag.</p>';
+    var btnLabel = studyAllMode ? 'Einführung starten ('+pool.filter(function(c){return !c.reps||c.reps===0;}).length+' neu)' : 'Sitzung starten';
+    stage.innerHTML='<div class="done"><h2>Bereit für heute?</h2>'+introMsg+'<button class="cta" onclick="buildSession()">'+btnLabel+'</button></div>';
+    return;
+  }
   if(!currentId){
-    var msg=timeUp()?"Zeit um – stark!":"Alle Karten geschafft!";
+    var msg, sub;
+    if(session.studyAll){
+      msg="Einführung geschafft! 🎉";
+      sub="Du hast alle neuen Wörter einmal gesehen. Ab jetzt läuft der normale 15-Minuten-Plan mit Wiederholungen.";
+    } else {
+      msg=timeUp()?"Zeit um – stark!":"Alle Karten geschafft!";
+      sub="Bewertet: <b>"+session.done+"</b>. Morgen werden die fälligen Wörter automatisch wiederholt.";
+    }
     var rem=queue.length;
-    stage.innerHTML='<div class="done"><h2>'+msg+' 🎉</h2><p>Bewertet: <b>'+session.done+'</b>. Morgen werden die fälligen Wörter automatisch wiederholt.</p><div class="row"><button class="cta" onclick="buildSession()">Neue Sitzung</button>'+(rem>0?'<button class="cta ghost" onclick="continueSession()">Weiter ('+rem+')</button>':'')+'</div></div>';
+    stage.innerHTML='<div class="done"><h2>'+msg+'</h2><p>'+sub+'</p><div class="row"><button class="cta" onclick="buildSession()">'+(session.studyAll?'Normalen Plan starten':'Neue Sitzung')+'</button>'+(rem>0?'<button class="cta ghost" onclick="continueSession()">Weiter ('+rem+')</button>':'')+'</div></div>';
     return;
   }
   var c=findCard(currentId),iv=previewLabels(c);
@@ -375,6 +429,7 @@ function ingest(data){
     cards.push({id:uid(),term:String(it.term),ipa:it.ipa||"",translation:String(it.translation),definition:it.definition||"",example:it.example||"",tags:it.tags||"",ease:2.5,interval:0,due:0,reps:0,lapses:0});added++;
   });
   if(enabledTags.size===0)cards.forEach(function(c){enabledTags.add(c.tags||"__none__");});
+  if(added>0){ studyAllMode=true; }
   save();renderFilters();session=null;render();return added;
 }
 
@@ -385,12 +440,12 @@ $("#sheetBg").onclick=closeSheet;
 $("#closeSheet").onclick=closeSheet;
 
 $("#importBtn").onclick=function(){$("#vocabFile").click();};
-$("#vocabFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{toast(ingest(JSON.parse(rd.result))+" Vokabeln importiert");}catch(err){alert("Importfehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
-$("#pasteLoad").onclick=function(){try{var t=$("#pasteBox").value.trim();if(!t){toast("Bitte JSON einfügen");return;}toast(ingest(JSON.parse(t))+" Vokabeln geladen");$("#pasteBox").value="";}catch(err){alert("Fehler: "+err.message);}};
-$("#exportBtn").onclick=function(){if(!cards.length){toast("Nichts zu sichern");return;}var p={type:"vokabel-save",version:8,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded};var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Gesichert!");};
+$("#vocabFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var n=ingest(JSON.parse(rd.result));toast(n+" Vokabeln importiert");}catch(err){alert("Importfehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
+$("#pasteLoad").onclick=function(){try{var t=$("#pasteBox").value.trim();if(!t){toast("Bitte JSON einfügen");return;}var n=ingest(JSON.parse(t));toast(n+" Vokabeln geladen");$("#pasteBox").value="";}catch(err){alert("Fehler: "+err.message);}};
+$("#exportBtn").onclick=function(){if(!cards.length){toast("Nichts zu sichern");return;}var p={type:"vokabel-save",version:9,cards:cards,enabledTags:Array.from(enabledTags),settings:settings,today:today,newToday:newToday,revToday:revToday,onboarded:onboarded,studyAllMode:studyAllMode};var b=new Blob([JSON.stringify(p,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="vokabel-fortschritt-"+new Date().toISOString().slice(0,10)+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Gesichert!");};
 $("#loadBtn").onclick=function(){$("#stateFile").click();};
-$("#stateFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(d&&d.type==="vokabel-save"&&Array.isArray(d.cards)){cards=d.cards;if(d.enabledTags)enabledTags=new Set(d.enabledTags);if(d.settings)settings=d.settings;today=d.today||dayKey(now());newToday=d.newToday||0;revToday=d.revToday||0;if(d.onboarded)onboarded=true;}else if(Array.isArray(d)){cards=[];ingest(d);}else throw new Error("Unbekanntes Format.");save();renderFilters();syncSettingsUI();session=null;render();if(!onboarded)showOnboarding();toast("Geladen!");}catch(err){alert("Fehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
-$("#resetBtn").onclick=function(){if(!confirm("Lernfortschritt zurücksetzen? Vokabeln bleiben."))return;cards.forEach(function(c){c.ease=2.5;c.interval=0;c.due=0;c.reps=0;c.lapses=0;});newToday=0;revToday=0;session=null;save();render();toast("Zurückgesetzt");};
+$("#stateFile").onchange=function(e){var f=e.target.files[0];if(!f)return;var rd=new FileReader();rd.onload=function(){try{var d=JSON.parse(rd.result);if(d&&d.type==="vokabel-save"&&Array.isArray(d.cards)){cards=d.cards;if(d.enabledTags)enabledTags=new Set(d.enabledTags);if(d.settings)settings=d.settings;today=d.today||dayKey(now());newToday=d.newToday||0;revToday=d.revToday||0;if(d.onboarded)onboarded=true;studyAllMode=!!d.studyAllMode;}else if(Array.isArray(d)){cards=[];ingest(d);}else throw new Error("Unbekanntes Format.");save();renderFilters();syncSettingsUI();session=null;render();if(!onboarded)showOnboarding();toast("Geladen!");}catch(err){alert("Fehler: "+err.message);}e.target.value="";};rd.readAsText(f);};
+$("#resetBtn").onclick=function(){if(!confirm("Lernfortschritt zurücksetzen? Vokabeln bleiben."))return;cards.forEach(function(c){c.ease=2.5;c.interval=0;c.due=0;c.reps=0;c.lapses=0;});newToday=0;revToday=0;studyAllMode=false;session=null;save();render();toast("Zurückgesetzt");};
 
 function syncSettingsUI(){$("#setMinutes").value=settings.minutesPerDay;$("#setNew").value=settings.newPerDay;$("#setRev").value=settings.reviewsPerDay;}
 function bindSetting(id,key){$(id).onchange=function(){var v=parseInt(this.value,10);if(isNaN(v)||v<0)v=0;settings[key]=v;save();updatePlanbar();};}
